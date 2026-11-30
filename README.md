@@ -1,3 +1,12 @@
+## 의약화학 기말 Chapter 27–33 약물 구조명 연습으로 교체 (2026.11.30.1.0)
+- 기존 의약화학 기말 Chapter 27 개념 정리 페이지를 제거하고, 「2026 2학기 약물/의약화학 기말고사」 PDF에 수록된 약물 구조 보고 일반명을 직접 입력하는 연습 페이지로 교체했습니다.
+- 항히스타민제·위산분비 억제제, 항균·항원충·구충 약물, 항진균제, 항결핵·항산균 약물, 항바이러스제, 항암제 등 총 108개 약물을 수록했습니다.
+- PubChem 2D 구조 이미지를 우선 표시하고, 불러오지 못하면 NCI/CADD 및 PubChem 대체 경로를 순서대로 시도합니다. 구조 클릭 확대, 무작위 순서, 계열별 필터, 정답 확인·정답 보기, 응답·정답 집계를 지원합니다.
+- 입력 정답은 표준 일반명 철자와 대조합니다. 원본 PDF에서 철자 오류로 보이는 일부 표기는 정답 확인 후 원본 표기를 함께 보여주도록 구분했습니다.
+- PDF에는 백금 항암제 4종이 교과서에 있다고만 기재되고 이름은 열거되지 않아, 임의의 약물을 추가하지 않았습니다.
+- 기존 `medchem-final-drug-practice.html` 파일을 삭제하고 새 연습 페이지로 연결했습니다. 기존 면역학 기말 페이지는 변경하지 않았습니다.
+- 연습 페이지: https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-drug-practice.html
+
 ## 면역학 기말 Chapter 12·13 추가 (2026.11.27.1.8)
 - 「12장 세포성 및 체액성 면역」을 바탕으로 세포성·체액성 면역의 차이, CTL의 항원특이적·접촉의존적 표적세포 살해(perforin–granzyme, Fas–FasL), Th1·Th2·Th17·Treg 분화, 기억 T세포(TCM·TEM)를 정리했습니다.
 - TD·TI-1·TI-2 항원, 배중심·체세포 과돌연변이·친화력 성숙, AID의 C→U 탈아미노화, 동형전환, IgG·IgM·IgA·IgE·IgD의 기능과 분포, 항체 효과기전·Fc 수용체 및 NK/NKT 세포를 표·흐름도·확인문제로 구성했습니다.
@@ -53,10 +62,10 @@
 - PDF 「의약화학-27장-항히스타민제 PPI-S.pdf」 46쪽을 기준으로, 실제 문서에 이름이 등장하는 약물·개발 중간체·연구 후보 41개 항목을 약물 정리 탭에 수록했습니다.
 - 약물명 검색, H1/H2/PPI/위장관/염증 매개물질/개발 중간체/Mast cell 안정화 분류 필터를 추가했습니다. PDF에서 별도 설명이 없는 약물은 설명을 임의로 확장하지 않고 해당 사실을 표시했습니다.
 - 앞으로 챕터를 독립 페이지로 추가할 때 사용할 공통 디자인·콘텐츠·기능·검수 규칙을 `MEDCHEM_FINAL_CHAPTER_GUIDE.md`에 정리했습니다.
-- 페이지: https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-ch27.html
+- 페이지: https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-drug-practice.html
 - 향후 챕터 작성 가이드: [MEDCHEM_FINAL_CHAPTER_GUIDE.md](MEDCHEM_FINAL_CHAPTER_GUIDE.md)
 
-## 기말고사 의약화학 Chapter 27 추가 (2026.11.03.1.0)\n- 의약화학 기말고사에 Chapter 27 「항히스타민제·항알러지제·항궤양제」 학습 페이지를 추가했습니다.\n- 전체 치료 전략 → Histamine 수용체 → H1 항히스타민제 → H2 항히스타민제 → PPI → Prostaglandins → 기타 치료제 순서의 Top-Down 구조로 구성했습니다.\n- H1 SAR·1/2세대 차이·대표 계열, Histamine에서 Cimetidine까지의 합리적 약물 설계, PPI의 산성 활성화·Cys 공유결합, Misoprostol 구조 변형, Sucralfate·Metoclopramide·Zileuton·FLAP을 강의자료 기반으로 정리했습니다.\n- 중간고사 페이지의 기존 학습 흐름을 참고해 객관식·단답형·서술형 확인 문제를 구성했습니다.\n- 향후 AI 유지보수를 위해 새 페이지와 메인 허브에 파일 구조·수정 범위·자료 우선순위·내비게이션 연결 규칙을 HTML 주석으로 기록했습니다.\n- 페이지: https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-ch27.html\n\n## 면역학 기말고사 업데이트 (2026.11.03.1.2)
+## 기말고사 의약화학 Chapter 27 추가 (2026.11.03.1.0)\n- 의약화학 기말고사에 Chapter 27 「항히스타민제·항알러지제·항궤양제」 학습 페이지를 추가했습니다.\n- 전체 치료 전략 → Histamine 수용체 → H1 항히스타민제 → H2 항히스타민제 → PPI → Prostaglandins → 기타 치료제 순서의 Top-Down 구조로 구성했습니다.\n- H1 SAR·1/2세대 차이·대표 계열, Histamine에서 Cimetidine까지의 합리적 약물 설계, PPI의 산성 활성화·Cys 공유결합, Misoprostol 구조 변형, Sucralfate·Metoclopramide·Zileuton·FLAP을 강의자료 기반으로 정리했습니다.\n- 중간고사 페이지의 기존 학습 흐름을 참고해 객관식·단답형·서술형 확인 문제를 구성했습니다.\n- 향후 AI 유지보수를 위해 새 페이지와 메인 허브에 파일 구조·수정 범위·자료 우선순위·내비게이션 연결 규칙을 HTML 주석으로 기록했습니다.\n- 페이지: https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-drug-practice.html\n\n## 면역학 기말고사 업데이트 (2026.11.03.1.2)
 - Chapter 07 「주조직적합성 항원과 항원 제시」를 별도 학습 페이지로 추가했습니다. MHC class I/II/III, MHC restriction, APC와 DC subsets, MHC I·II 항원 처리 경로, Ii·CLIP·HLA-DM, 교차항원제시 및 MHC 관련 질환을 강의자료 기반으로 정리했습니다.
 - 기존 강의 PDF 캡처 이미지(assets/ch06_all.jpg, assets/ch07_all.jpg)를 페이지에서 제거하고 저장소에서도 삭제했습니다.
 - Chapter 06은 Frontiers in Immunology의 보체 원본 도식으로, Chapter 07은 MHC class I·II 경로를 다룬 학술 도식으로 교체했습니다. 각 이미지 아래 논문·DOI 출처와 CC BY 라이선스를 표시했습니다.
@@ -71,7 +80,7 @@
 ## 학습 페이지
 - **Study Hub:** https://skytrian.github.io/2026_PNUP_studyroom/
 - **면역학:** https://skytrian.github.io/2026_PNUP_studyroom/immunology.html
-- **의약화학 중간고사:** https://skytrian.github.io/2026_PNUP_studyroom/chapters.html\n- **의약화학 기말고사 Chapter 27:** https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-ch27.html
+- **의약화학 중간고사:** https://skytrian.github.io/2026_PNUP_studyroom/chapters.html\n- **의약화학 기말고사 Chapter 27:** https://skytrian.github.io/2026_PNUP_studyroom/medchem-final-drug-practice.html
 - **면역학 기말 Chapter 08:** https://skytrian.github.io/2026_PNUP_studyroom/immunology-final-ch08.html\n- **면역학 기말 Chapter 09:** https://skytrian.github.io/2026_PNUP_studyroom/immunology-final-ch09.html\n- **면역학 기말 Chapter 10:** https://skytrian.github.io/2026_PNUP_studyroom/immunology-final-ch10.html\n- **면역학 기말 Chapter 11:** https://skytrian.github.io/2026_PNUP_studyroom/immunology-final-ch11.html
 - **면역학 기말 Chapter 12:** https://skytrian.github.io/2026_PNUP_studyroom/immunology-final-ch12.html
 - **면역학 기말 Chapter 13:** https://skytrian.github.io/2026_PNUP_studyroom/immunology-final-ch13.html
