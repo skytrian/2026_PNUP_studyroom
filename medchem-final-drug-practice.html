@@ -24,7 +24,7 @@ body.theme-dark .controls select,body.theme-dark .controls input,body.theme-dark
 <div class="info"><div class="stat"><strong id="attempted">0</strong><span>응답한 문항</span></div><div class="stat"><strong id="correct">0</strong><span>정답</span></div><div class="stat"><strong id="wrong">0</strong><span>오답·정답 보기</span></div></div>
 <div class="controls"><select id="groupFilter" aria-label="약물 계열 선택"><option value="all">전체 약물 (108개)</option></select><input id="answerInput" class="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="약물 일반명을 영어로 입력하세요"><button class="btn primary" id="checkBtn">정답 확인</button><button class="btn" id="nextBtn">다음 구조 →</button></div>
 <div class="practice"><section class="structure-panel"><div class="structure-top"><span id="groupLabel">약물 계열</span><span id="currentIndex">1 / 108</span></div><div class="structure-frame"><span class="loading" id="imageLoading">구조 이미지를 불러오는 중…</span><img id="drugImage" alt="약물의 2D 화학 구조" hidden></div><div class="progress"><span id="progressBar"></span></div><div class="structure-top"><span id="progressLabel">0 / 108</span><span id="poolCount">108개 약물</span></div></section>
-<section class="question-panel"><h2>이 구조의 약물명은?</h2><p class="muted">영어 일반명을 입력하세요. 대소문자는 구분하지 않지만 철자는 정확해야 합니다.</p><div class="actionrow"><button class="btn primary" id="checkBtn2" type="button">입력 답안 확인</button><button class="btn" id="revealBtn" type="button">정답 보기</button></div><div class="feedback" id="feedback" aria-live="polite"></div><p class="muted" id="scoreText">아직 응답 없음</p><div class="actionrow"><button class="btn" id="shuffleBtn">목록 다시 섞기</button><button class="btn" id="resetBtn">점수 초기화</button></div><div class="note">정답 확인 후 Enter를 누르거나 ‘다음 구조’를 눌러 다음 약물로 이동할 수 있습니다. 구조 이미지를 클릭하면 확대됩니다.</div></section></div>
+<section class="question-panel"><h2>이 구조의 약물명은?</h2><p class="muted">영어 일반명을 입력하세요. 대소문자는 구분하지 않지만 철자는 정확해야 합니다.</p><div class="actionrow"><button class="btn" id="revealBtn" type="button">정답 보기</button></div><div class="feedback" id="feedback" aria-live="polite"></div><p class="muted" id="scoreText">아직 응답 없음</p><div class="actionrow"><button class="btn" id="shuffleBtn">목록 다시 섞기</button><button class="btn" id="resetBtn">점수 초기화</button></div><div class="note">정답 확인 후 Enter를 누르거나 ‘다음 구조’를 눌러 다음 약물로 이동할 수 있습니다. 구조 이미지를 클릭하면 확대됩니다.</div></section></div>
 <h2 style="font-size:18px;margin:24px 0 9px">약물 계열별 목록 선택</h2><div class="group-grid" id="groupTiles"></div>
 <div class="note">원본 PDF의 항암제 항목에는 ‘교과서에 있는 백금 항암제 4종’이라고만 적혀 있고 약물명 자체는 기재되어 있지 않아, 임의로 4개를 추가하지 않았습니다. PDF 표기의 철자 오류로 보이는 항목은 학습 정답을 표준 일반명으로 제시하고 정답 확인 후 원본 표기를 함께 알려줍니다.</div>
 </main><footer class="footer">MedChem Study - PNUP · Drug Structure Recall</footer>
@@ -109,8 +109,5 @@ GROUPS.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textC
 });
 (function(){const k="pnup-final-theme",b=document.body;let v="december";try{v=localStorage.getItem(k)||"december"}catch(e){}b.classList.toggle("theme-dark",v==="dark");b.classList.toggle("theme-december",v!=="dark");const x=$("themeToggle");function label(){x.textContent=b.classList.contains("theme-december")?"🌙 어두운 테마":"☀️ 밝은 12월 테마"}x.addEventListener("click",()=>{const light=b.classList.contains("theme-december");b.classList.toggle("theme-december",!light);b.classList.toggle("theme-dark",light);try{localStorage.setItem(k,light?"dark":"december")}catch(e){}label()});label()})();
 updateStats();choosePool();
-</script>
-<script>
-$("checkBtn2").addEventListener("click",()=>verify(false));
 </script>
 </body></html>
