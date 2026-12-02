@@ -227,6 +227,7 @@ document.getElementById("gradeAll").addEventListener("click",()=>{
  title.querySelector("p").textContent=count?("이번 화면에서 "+count+"개 문항을 채점했습니다. 미응답 문항은 점수에서 제외됩니다."):"선택하거나 입력한 답이 없습니다.";
 });
 document.getElementById("revealAll").addEventListener("click",()=>{
+ state.tab="all";render();
  allQuestions().forEach(q=>{const card=root.querySelector('[data-id="'+q.id+'"]');if(card)revealOne(q,card);});
 });
 document.getElementById("resetAll").addEventListener("click",()=>{
