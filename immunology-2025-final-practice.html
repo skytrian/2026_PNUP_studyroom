@@ -129,7 +129,7 @@ const DATA = {
  ]
 };
 const GROUPS=[{key:"mcq",title:"객관식 · 4지선다",subtitle:"영문 문항을 읽고 가장 적절한 답 하나를 선택한다."},{key:"tf",title:"True / False",subtitle:"문장의 참·거짓을 고른 뒤 해설에서 근거를 확인한다."},{key:"short",title:"주관식 · 단답형",subtitle:"가능하면 영어 용어로 입력해 시험 답안 형식에 익숙해진다."},{key:"all",title:"전체 문항 · 16문항",subtitle:"객관식·T/F·단답형을 한 번에 훑어볼 수 있다."}];
-const state={tab:"mcq",results:{}};
+const state={tab:"mcq",results:{},drafts:{}};
 const root=document.getElementById("questions");
 const title=document.getElementById("sectionTitle");
 function allQuestions(){return DATA.mcq.map(q=>({...q,type:"mcq"})).concat(DATA.tf.map(q=>({...q,type:"tf"})),DATA.short.map(q=>({...q,type:"short"})));}
@@ -171,17 +171,20 @@ function renderQuestion(q,index){
  const prompt=document.createElement("p");prompt.className="prompt";prompt.textContent=q.prompt;
  card.append(meta,h,prompt);
  if(q.type==="mcq"){
-  q.options.forEach((option,i)=>{const label=document.createElement("label");label.className="choice";const input=document.createElement("input");input.type="radio";input.name=q.id;input.value=String(i);const text=document.createElement("span");text.textContent=String.fromCharCode(65+i)+". "+option;label.append(input,text);card.appendChild(label);});
+  q.options.forEach((option,i)=>{const label=document.createElement("label");label.className="choice";const input=document.createElement("input");input.type="radio";input.name=q.id;input.value=String(i);input.checked=state.drafts[q.id]===String(i);input.addEventListener("change",()=>{state.drafts[q.id]=input.value;});const text=document.createElement("span");text.textContent=String.fromCharCode(65+i)+". "+option;label.append(input,text);card.appendChild(label);});
  }else if(q.type==="tf"){
-  [true,false].forEach(value=>{const label=document.createElement("label");label.className="choice";const input=document.createElement("input");input.type="radio";input.name=q.id;input.value=String(value);const text=document.createElement("span");text.textContent=value?"True":"False";label.append(input,text);card.appendChild(label);});
+  [true,false].forEach(value=>{const label=document.createElement("label");label.className="choice";const input=document.createElement("input");input.type="radio";input.name=q.id;input.value=String(value);input.checked=state.drafts[q.id]===String(value);input.addEventListener("change",()=>{state.drafts[q.id]=input.value;});const text=document.createElement("span");text.textContent=value?"True":"False";label.append(input,text);card.appendChild(label);});
  }else{
-  const input=document.createElement("input");input.className="short-input";input.type="text";input.autocomplete="off";input.spellcheck=false;input.placeholder="Answer in English is recommended";card.appendChild(input);
+  const input=document.createElement("input");input.className="short-input";input.type="text";input.autocomplete="off";input.spellcheck=false;input.placeholder="Answer in English is recommended";input.value=state.drafts[q.id]||"";input.addEventListener("input",()=>{state.drafts[q.id]=input.value;});card.appendChild(input);
  }
  const actions=document.createElement("div");actions.className="qactions";
  const check=document.createElement("button");check.type="button";check.className="btn primary";check.textContent="답 확인";check.addEventListener("click",()=>gradeOne(q,card));
  const reveal=document.createElement("button");reveal.type="button";reveal.className="btn";reveal.textContent="정답·해설 보기";reveal.addEventListener("click",()=>revealOne(q,card));
  actions.append(check,reveal);card.appendChild(actions);
  const feedback=document.createElement("div");feedback.className="feedback";card.appendChild(feedback);
+ const saved=state.results[q.id];
+ if(saved&&saved.attempted){badge.textContent=saved.correct?"채점 완료 · 정답":"채점 완료 · 오답";feedback.replaceWith(makeFeedback(q,"graded",saved.correct));}
+ else if(saved&&saved.revealed){badge.textContent="해설 확인";feedback.replaceWith(makeFeedback(q,"reveal",false));}
  return card;
 }
 function refreshStats(){
@@ -205,13 +208,13 @@ function gradeOne(q,card){
   const box=card.querySelector(".feedback");box.className="feedback show neutral";box.textContent="먼저 답을 선택하거나 입력하세요.";return;
  }
  const correct=isCorrect(q,response);
- state.results[q.id]={attempted:true,correct:correct};
+ state.results[q.id]={...(state.results[q.id]||{}),attempted:true,correct:correct};
  updateCardState(q,card);refreshStats();
 }
 function revealOne(q,card){
  state.results[q.id]={...(state.results[q.id]||{}),revealed:true};
- const old=card.querySelector(".feedback");old.replaceWith(makeFeedback(q,"reveal",false));refreshStats();
- const badge=card.querySelector(".status");if(!(state.results[q.id]&&state.results[q.id].attempted))badge.textContent="해설 확인";
+ const r=state.results[q.id];const old=card.querySelector(".feedback");old.replaceWith(makeFeedback(q,r.attempted?"graded":"reveal",r.correct));refreshStats();
+ const badge=card.querySelector(".status");if(!r.attempted)badge.textContent="해설 확인";
 }
 function render(){
  const group=GROUPS.find(g=>g.key===state.tab);title.querySelector("h2").textContent=group.title;title.querySelector("p").textContent=group.subtitle;
@@ -231,7 +234,7 @@ document.getElementById("revealAll").addEventListener("click",()=>{
  allQuestions().forEach(q=>{const card=root.querySelector('[data-id="'+q.id+'"]');if(card)revealOne(q,card);});
 });
 document.getElementById("resetAll").addEventListener("click",()=>{
- state.results={};render();refreshStats();title.querySelector("p").textContent=GROUPS.find(g=>g.key===state.tab).subtitle;
+ state.results={};state.drafts={};render();refreshStats();title.querySelector("p").textContent=GROUPS.find(g=>g.key===state.tab).subtitle;
 });
 document.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();state.tab=a.dataset.jump==="sources"?"all":a.dataset.jump;render();document.querySelector(".main").scrollIntoView({behavior:"smooth",block:"start"});}));
 render();refreshStats();
