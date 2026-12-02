@@ -200,7 +200,7 @@ function updateCardState(q,card){
  else if(r&&r.revealed) badge.textContent="해설 확인";
  else badge.textContent="미응답";
  const feedback=card.querySelector(".feedback");
- feedback.replaceWith(makeFeedback(q,r&&r.revealed?"reveal":"graded",r&&r.correct));
+ feedback.replaceWith(makeFeedback(q,r&&r.attempted?"graded":"reveal",r&&r.correct));
 }
 function gradeOne(q,card){
  const response=getResponse(q,card);
