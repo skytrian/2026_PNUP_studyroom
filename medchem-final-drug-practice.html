@@ -43,8 +43,10 @@ body.theme-dark .detail-subtitle,body.theme-dark .detail-row span,body.theme-dar
 .atlas-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .atlas-card{min-width:0;overflow:hidden;border:1px solid #d8e3ef;border-radius:13px;background:#fff;display:flex;flex-direction:column}
 .atlas-image-btn{border:0!important;border-radius:0!important;background:#fff!important;padding:8px!important;width:100%;height:190px;display:grid;place-items:center;cursor:zoom-in;border-bottom:1px solid #e3ebf3!important;position:relative}
-.atlas-image-btn img{width:100%;height:100%;object-fit:contain;display:block}
+.atlas-image-btn img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .15s ease}
+.atlas-image-btn.loaded img{opacity:1}
 .atlas-image-placeholder{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:#8292a5;text-align:center;pointer-events:none}
+.atlas-image-btn.loaded .atlas-image-placeholder{display:none}
 .atlas-card-body{padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .atlas-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .atlas-group{font-size:10px;color:#5f7892;font-weight:800}
@@ -129,8 +131,11 @@ function renderDrugAtlas(){
    "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"+encodeURIComponent(d.imageName)+"/PNG?image_size=large",
    "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"+encodeURIComponent(d.imageName)+"/PNG"
   ];
-  image.addEventListener("load",()=>{placeholder.hidden=true;image.hidden=false;});
+  image.addEventListener("load",()=>{
+   if(image.naturalWidth>0){imageButton.classList.add("loaded");placeholder.hidden=true;}
+  });
   image.addEventListener("error",()=>{
+   imageButton.classList.remove("loaded");
    const next=Number(image.dataset.fallback||0);
    if(next<fallbacks.length){image.dataset.fallback=String(next+1);image.src=fallbacks[next];}
    else{image.hidden=true;placeholder.hidden=false;placeholder.textContent="구조 이미지를 불러오지 못했습니다.";}
