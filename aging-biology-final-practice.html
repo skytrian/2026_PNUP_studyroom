@@ -131,10 +131,6 @@
             <input id="toggle-auto-shuffle" type="checkbox" class="rounded border-slate-300 text-blue-900 focus:ring-blue-900" />
             <span class="font-medium text-slate-700">다음 문제 시 보기/순서 자동 섞기</span>
           </label>
-          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
-            <input id="toggle-show-pdf-raw" type="checkbox" checked class="rounded border-slate-300 text-blue-900 focus:ring-blue-900" />
-            <span class="font-medium text-slate-700">원문 표기·메모 함께 보기</span>
-          </label>
         </div>
       </div>
 
@@ -1900,7 +1896,7 @@
         chapter: '전체',
         type: '전체',
         autoShuffle: false,
-        showPdfRaw: true,
+        showPdfRaw: false,
         answeredCount: 0,
         correctCount: 0,
         wrongIds: [],
@@ -1917,6 +1913,7 @@
         return {
           ...getDefaultState(),
           ...parsed,
+          showPdfRaw: false,
           wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
           historyStack: Array.isArray(parsed.historyStack) ? parsed.historyStack : [],
         };
@@ -2243,16 +2240,6 @@
         mainLine.textContent = opt.label;
         leftDiv.appendChild(mainLine);
 
-        if (state.showPdfRaw && (opt.mark || opt.note)) {
-          const rawLine = document.createElement('div');
-          rawLine.className = 'text-xs text-slate-500';
-          const parts = [];
-          if (opt.mark) parts.push(`표기: ${opt.mark}`);
-          if (opt.note) parts.push(`메모: ${opt.note}`);
-          rawLine.textContent = parts.join(' · ');
-          leftDiv.appendChild(rawLine);
-        }
-
         const badge = document.createElement('span');
         badge.className =
           'shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold ' +
@@ -2331,7 +2318,7 @@
 
       const detailsBox = document.getElementById('answer-details-box');
       const detailsEl = document.getElementById('answer-details');
-      if (state.showPdfRaw && currentQuestion.rawNotes) {
+      if (currentQuestion.rawNotes) {
         detailsBox.classList.remove('hidden');
         detailsEl.textContent = currentQuestion.rawNotes;
       } else {
@@ -2574,12 +2561,6 @@
         rebuildPool(state.autoShuffle, true);
       });
 
-      document.getElementById('toggle-show-pdf-raw').addEventListener('change', (e) => {
-        state.showPdfRaw = e.target.checked;
-        saveState();
-        renderQuestion();
-      });
-
       document.getElementById('btn-toggle-answer').addEventListener('click', () => {
         isAnswerRevealed = !isAnswerRevealed;
         renderAnswerPanel();
@@ -2700,7 +2681,6 @@
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('toggle-auto-shuffle').checked = Boolean(state.autoShuffle);
-      document.getElementById('toggle-show-pdf-raw').checked = Boolean(state.showPdfRaw);
       renderFilterButtons();
       bindEvents();
       rebuildPool(state.mode === 'infinite', false);
