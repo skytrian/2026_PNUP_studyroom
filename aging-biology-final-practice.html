@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>노화생물학 기말 연습문항 · PNUP Study</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#f8fafc',
+            ink: '#0f172a',
+            accent: '#1e3a8a',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
+          생
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+            노화생물학 기말 연습문항
+          </h1>
+          <p class="text-xs text-slate-500">
+            단원별 문제 풀이 · 정답 및 해설 확인 · 무한 셔플 · 오답노트 자동 저장
+          </p>
+        </div>
+      </div>
+
+      <!-- 실시간 통계 배지 -->
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <div class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 font-medium text-slate-700">
+          풀이: <span id="stat-answered" class="font-bold text-slate-900">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 font-medium text-emerald-800">
+          정확도: <span id="stat-accuracy" class="font-bold">0%</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 font-medium text-rose-800">
+          오답: <span id="stat-wrong" class="font-bold">0</span>
+        </div>
+        <button
+          id="btn-reset-all"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-medium transition cursor-pointer"
+          title="푼 기록 및 오답노트 초기화"
+        >
+          기록/오답 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 안내 메시지 배너 -->
+  <div id="toast-banner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3">
+    <div id="toast-inner" class="rounded-xl px-4 py-2.5 text-sm font-medium border flex items-center justify-between gap-2 shadow-xs">
+      <span id="toast-text"></span>
+      <button id="toast-close" type="button" class="text-xs opacity-70 hover:opacity-100 px-1.5 py-0.5 cursor-pointer">닫기</button>
+    </div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- 필터 & 모드 제어 패널 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+      <!-- 모드 선택 -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3.5 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">학습 모드</span>
+          <div class="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200" role="tablist" aria-label="학습 모드 선택">
+            <button
+              type="button"
+              data-mode="normal"
+              class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-blue-900 text-white shadow-xs"
+            >
+              일반 연습
+            </button>
+            <button
+              type="button"
+              data-mode="infinite"
+              class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-white/70"
+            >
+              무한 랜덤 스트림
+            </button>
+            <button
+              type="button"
+              data-mode="review"
+              class="mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-white/70"
+            >
+              오답 복습 (<span id="review-count-badge">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- 보기 옵션 토글 -->
+        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+            <input id="toggle-auto-shuffle" type="checkbox" class="rounded border-slate-300 text-blue-900 focus:ring-blue-900" />
+            <span class="font-medium text-slate-700">다음 문제 시 보기/순서 자동 섞기</span>
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+            <input id="toggle-show-pdf-raw" type="checkbox" checked class="rounded border-slate-300 text-blue-900 focus:ring-blue-900" />
+            <span class="font-medium text-slate-700">원문 표기·메모 함께 보기</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 단원 필터 -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">단원 필터</span>
+          <span id="pool-summary" class="text-xs font-medium text-slate-500">전체 0문항</span>
+        </div>
+        <div id="chapter-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 유형 필터 -->
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">문제 유형 필터</span>
+        <div id="type-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- 2열 레이아웃: 좌측 문제 카드 / 우측 오답노트 & 단축키 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- 문제 영역 (8칸) -->
+      <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <!-- 문제 메타 상단바 -->
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-id" class="px-2.5 py-1 rounded-md bg-blue-900 text-white text-xs font-bold">Q1-1</span>
+            <span id="q-chapter" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 text-xs font-semibold">1단원</span>
+            <span id="q-type" class="px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">객관식</span>
+            <span id="q-year" class="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">연습문항</span>
+          </div>
+          <div class="text-xs font-medium text-slate-500">
+            <span id="q-position">1 / 1</span> · 스트림 #<span id="q-stream-num">1</span>
+          </div>
+        </div>
+
+        <!-- 빈 상태 -->
+        <div id="empty-state" class="hidden p-10 text-center space-y-3">
+          <p class="text-base font-semibold text-slate-800" id="empty-title">표시할 문제가 없습니다.</p>
+          <p class="text-sm text-slate-500" id="empty-desc">필터를 변경하거나 다른 모드를 선택해 보세요.</p>
+          <button
+            id="btn-empty-reset"
+            type="button"
+            class="mt-2 px-4 py-2.5 rounded-xl bg-blue-900 text-white text-sm font-semibold hover:bg-blue-800 transition cursor-pointer"
+          >
+            전체 필터로 돌아가기
+          </button>
+        </div>
+
+        <!-- 문제 본문 -->
+        <div id="question-body" class="p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 id="q-prompt" class="text-base sm:text-lg font-bold leading-relaxed text-slate-900 whitespace-pre-line"></h2>
+            <p id="q-subnote" class="mt-2 text-xs sm:text-sm text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 hidden"></p>
+          </div>
+
+          <!-- 객관식/모두 고르기 영역 -->
+          <div id="choices-container" class="space-y-2.5 hidden"></div>
+
+          <!-- OX(T/F) 영역 -->
+          <div id="tf-container" class="grid grid-cols-2 gap-3 hidden">
+            <button
+              id="btn-tf-o"
+              type="button"
+              data-tf="O"
+              class="tf-choice-btn py-4 px-4 rounded-xl border-2 border-slate-200 hover:border-blue-600 hover:bg-blue-50/40 text-center transition cursor-pointer flex flex-col items-center justify-center gap-1"
+            >
+              <span class="text-2xl font-bold text-slate-900">O (참 / True)</span>
+              <span class="text-xs text-slate-500">원문 기준 O / ● / ▶ / ○ 계열 선택</span>
+            </button>
+            <button
+              id="btn-tf-x"
+              type="button"
+              data-tf="X"
+              class="tf-choice-btn py-4 px-4 rounded-xl border-2 border-slate-200 hover:border-blue-600 hover:bg-blue-50/40 text-center transition cursor-pointer flex flex-col items-center justify-center gap-1"
+            >
+              <span class="text-2xl font-bold text-slate-900">X (거짓 / False)</span>
+              <span class="text-xs text-slate-500">원문 기준 X / 0 / × 계열 선택</span>
+            </button>
+          </div>
+
+          <!-- 단답형 / 서술형 입력 영역 -->
+          <div id="text-answer-container" class="space-y-3 hidden">
+            <label for="user-text-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              내 답안 작성 (선택 · 정답 확인 후 셀프 채점 가능)
+            </label>
+            <textarea
+              id="user-text-input"
+              rows="4"
+              placeholder="여기에 답안을 적어본 뒤 [정답/해설 보기]로 최종 정답·해설 및 원문 메모와 비교해 보세요."
+              class="w-full rounded-xl border border-slate-300 focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none transition"
+            ></textarea>
+          </div>
+
+          <!-- 객관식/OX 즉시 판정 액션 바 -->
+          <div id="objective-actions" class="flex flex-wrap items-center gap-2.5 pt-1 hidden">
+            <button
+              id="btn-submit-answer"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              선택 제출 및 채점
+            </button>
+            <button
+              id="btn-clear-selection"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition cursor-pointer"
+            >
+              선택 지우기
+            </button>
+          </div>
+
+          <!-- 정답 / 해설 / 원문 표기 패널 -->
+          <div id="answer-panel" class="hidden rounded-2xl border border-blue-200 bg-blue-50/50 p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-blue-950 flex items-center gap-2">
+                <span>최종 확정 정답 · 해설 · 원문 표기</span>
+              </h3>
+              <span id="grading-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">미채점</span>
+            </div>
+
+            <!-- 최종 정답 / 해설 -->
+            <div class="bg-white rounded-xl border border-blue-100 p-3.5 space-y-1.5">
+              <div class="text-xs font-semibold text-blue-900">최종 확정 정답 및 핵심 해설</div>
+              <div id="answer-main" class="text-sm text-slate-900 font-medium whitespace-pre-line leading-relaxed"></div>
+            </div>
+
+            <!-- 재판정·함정 주의 포인트 -->
+            <div id="rejudgement-box" class="bg-amber-50/80 rounded-xl border border-amber-200 p-3.5 space-y-1 hidden">
+              <div class="text-xs font-bold text-amber-950">강의 슬라이드 대조 및 함정 체크</div>
+              <div id="rejudgement-note" class="text-xs sm:text-sm text-amber-950 whitespace-pre-line leading-relaxed"></div>
+            </div>
+
+            <!-- 원문 보기별 표기 & 메모 상세 -->
+            <div id="answer-details-box" class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 hidden">
+              <div class="text-xs font-semibold text-slate-700">원문 선택지/항목 표기 및 메모 (원문 그대로)</div>
+              <div id="answer-details" class="text-xs sm:text-sm text-slate-700 space-y-1.5 whitespace-pre-line leading-relaxed"></div>
+            </div>
+
+            <!-- 서술형/단답형 키워드 매칭 참고 -->
+            <div id="keyword-highlight-box" class="bg-white rounded-xl border border-amber-200 p-3.5 space-y-2 hidden">
+              <div class="text-xs font-semibold text-amber-900">핵심 키워드 대조 (내 답안 기준)</div>
+              <div id="keyword-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- 셀프 채점 버튼 (O / △ / X) -->
+            <div class="pt-1">
+              <div class="text-xs font-semibold text-slate-600 mb-2">셀프 평가 기록 (통계 및 오답노트 반영)</div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-self="O"
+                  class="self-grade-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  O (정답 · 이해함)
+                </button>
+                <button
+                  type="button"
+                  data-self="DELTA"
+                  class="self-grade-btn px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  △ (부분 일치 · 애매함 → 오답노트)
+                </button>
+                <button
+                  type="button"
+                  data-self="X"
+                  class="self-grade-btn px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  X (오답 · 재학습 → 오답노트)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 네비게이션 & 무한 섞기 바 -->
+        <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-prev"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold transition cursor-pointer"
+            >
+              ← 이전 문제
+            </button>
+            <button
+              id="btn-toggle-answer"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition cursor-pointer"
+            >
+              정답/해설 보기
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-shuffle-now"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-sm font-semibold transition cursor-pointer"
+            >
+              무한 섞기
+            </button>
+            <button
+              id="btn-next"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              다음 문제 →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측 사이드바: 오답노트 & 단축키/안내 (4칸) -->
+      <aside class="lg:col-span-4 space-y-5">
+        <!-- 오답노트 카드 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">오답노트 (<span id="wrong-list-count">0</span>)</h2>
+            <button
+              id="btn-start-wrong-review"
+              type="button"
+              class="text-xs font-semibold text-blue-900 hover:underline cursor-pointer"
+            >
+              오답 복습 모드로 →
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">
+            객관식/OX 오답이나 셀프 채점 X·△ 항목이 자동으로 저장됩니다. 정답을 맞춰 O로 기록되면 해제할 수 있습니다.
+          </p>
+          <div id="wrong-list" class="max-h-72 overflow-y-auto custom-scroll space-y-2 pr-1">
+            <p class="text-xs text-slate-400 py-4 text-center">저장된 오답이 없습니다.</p>
+          </div>
+        </section>
+
+        <!-- 단축키 & 기준 안내 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">키보드 단축키 &amp; 학습 안내</h2>
+          <ul class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+            <li><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">A</kbd> : 정답/해설 보기 토글</li>
+            <li><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">N</kbd> 또는 <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">→</kbd> : 다음 문제 (입력창 포커스 외)</li>
+            <li><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">←</kbd> : 이전 문제 (입력창 포커스 외)</li>
+            <li><kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px]">5</kbd> : 객관식 선택지 토글</li>
+          </ul>
+          <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed space-y-1">
+            <p>※ 노화생물학의 핵심 개념을 확인할 수 있도록 문항과 해설을 구성했습니다.</p>
+            <p>※ 각 문항의 정답과 해설을 확인하고, 관련 개념을 함께 복습할 수 있습니다.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 문제 은행 데이터 (원문 표기·메모 보존 + 최종 확정 정답·해설 반영)
+    // =========================================================================
+    const CHAPTERS = [
+      '전체',
+      '1단원',
+      '2단원',
+      '3단원',
+      '4단원',
+      '5단원',
+      '6단원',
+      '7단원',
+      '8단원',
+      '챕터 불확실',
+    ];
+
+    const TYPES = [
+      '전체',
+      '객관식/모두 고르기',
+      'OX(T/F)',
+      '단답형',
+      '서술형',
+    ];
+
+    const QUESTIONS = [
+      // ---------------- 1단원 ----------------
+      {
+        id: 'Q1-1',
+        chapter: '1단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '다음중 노화론 중 성격이 다른 하나는 무엇인가요?',
+        subnote: '원문 보기 5번이 \'???\'로 표기됨 · 최종 확정 정답: 4) 줄기세포 exhaustion',
+        options: [
+          { label: '1) 텔로미어 attrition', raw: '1) 텔로미어 attrition', mark: '', note: '', isMarked: false },
+          { label: '2) 후성유전학', raw: '2) 후성유전학', mark: '', note: '', isMarked: false },
+          { label: '3) Proteolysis', raw: '3) Proteolysis', mark: '', note: '', isMarked: false },
+          { label: '4) 줄기세포 exhaustion', raw: '4) 줄기세포 exhaustion', mark: '최종정답', note: 'Integrative hallmark(최종 결과)', isMarked: true },
+          { label: '5) ???', raw: '5) ???', mark: '5) ???', note: '원문 보기 5번이 \'???\'로 표기됨', isMarked: false },
+        ],
+        answerText:
+          '최종 정답: 4) 줄기세포 exhaustion\n해설: 텔로미어 단축(1), 후성유전학(2), 단백질 항상성 소실(3) 등은 Primary hallmarks(손상의 원인)이고, 줄기세포 고갈(4)은 Integrative hallmarks(최종 결과)에 해당해 성격이 다릅니다.',
+        rejudgementNote: '원문 5번의 \'???\' 마킹과 혼동하지 않도록 4번(줄기세포 고갈)이 성격이 다른 보기임을 확인하세요.',
+        rawNotes: '1) 텔로미어 attrition / 2) 후성유전학 / 3) Proteolysis / 4) 줄기세포 exhaustion / 5) ???',
+        keywords: ['텔로미어', '후성유전학', 'Proteolysis', '줄기세포', 'Primary', 'Integrative'],
+      },
+      {
+        id: 'Q1-2',
+        chapter: '1단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '개체 체중과 수명의 상관관계에 대해 서술하시오.',
+        subnote: '',
+        answerText:
+          '체중이 가벼운 동물일수록 체중에 대한 표면적의 비율이 커 체온을 빨리 잃고, 이를 보충하기 위해 대사율이 높아집니다. 대사율이 높을수록 활성산소(ROS) 생성이 늘어나 수명이 짧아지는 경향이 있으며, 반대로 몸무게가 큰 동물일수록 단위체중당 대사율이 낮아져 대체로 체중이 증가할수록 수명이 늘어나는 경향을 보입니다(예외: 인간).',
+        rejudgementNote: '체중↓ → 체표면적/체중 비↑ → 대사율↑ → ROS↑ → 수명↓ 흐름과 인간 예외성을 함께 기억해 두세요.',
+        rawNotes:
+          '체중이 가벼운 동물일수록 체중에 대한 표면적의 비율이 커지므로 체온을 빨리 잃고, 체내의 대사율이 높아진다. 대사율이 높을수록 활성산소가 증가하므로 체중이 가벼운 동물일수록 수명이 짧아진다.',
+        keywords: ['표면적', '체온', '대사율', '활성산소', '수명'],
+      },
+      {
+        id: 'Q1-3',
+        chapter: '1단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '옳은거 모두 고르시오.',
+        subnote: '최종 확정 정답: 3번, 5번 · 원문 마킹(●, •, X) 및 메모가 각 보기에 보존되어 있습니다.',
+        options: [
+          {
+            label: '1. 노화에따라 신경전당물질의 감소는 현저하게 두드러진다',
+            raw: '● 1. 노화에따라 신경전당물질의 감소는 현저 하게 두드러진다',
+            mark: '● 1. (원문)',
+            note: '신경전달물질 감소가 현저하다고 단정하기 어려움(원문 오타: 신경전당물질)',
+            isMarked: false,
+          },
+          {
+            label: '2. 30대에비해 노안심박 60퍼 감소한다',
+            raw: '12p X 2. 30대에비해 노안심박 60퍼 감소한다 / 최대호흡능력',
+            mark: '12p X 2.',
+            note: '최대호흡능력 등이 약 60% 감소(심박수가 60% 감소하는 것이 아님)',
+            isMarked: false,
+          },
+          {
+            label: '3. 하지근력이 상지근력보다 현저히 감소한다',
+            raw: '• 3. 하지근력이 상지근력보다 현저히 감소한 다',
+            mark: '• 3.',
+            note: '최종정답 O',
+            isMarked: true,
+          },
+          {
+            label: '4. 노화에따라 근섬유와 지방조직이 감소한다',
+            raw: 'X 4. 노화에따라 근섬유와 지방조직이 감소한 다 / 지방조직은 증가',
+            mark: 'X 4.',
+            note: '근섬유(근육량) 감소, 지방조직은 증가',
+            isMarked: false,
+          },
+          {
+            label: '5. 노화에따라 뼈 감소는 osteoclast가 osteoblast보다 활성이 크기 때문이다',
+            raw: '● 5. 노화에따라 뼈 감소는 osteoclast가 osteoblast보다 활성이 크기 때문이다 / 파골세포 조골세포',
+            mark: '● 5.',
+            note: '파골세포(osteoclast) 활성 우세 · 최종정답 O',
+            isMarked: true,
+          },
+        ],
+        answerText:
+          '최종 정답: 3번, 5번\n해설: 3번 하지근력이 상지근력보다 현저히 감소하고(O), 5번 골량 감소는 파골세포(osteoclast) 활성이 조골세포(osteoblast)보다 상대적으로 우세하기 때문입니다(O). 1번은 신경전달물질 감소 현저 단정 주의, 2번은 최대 호흡능력 등 약 60% 감소, 4번은 지방조직 증가입니다.',
+        rejudgementNote: '원문 1번 앞의 ● 표기만으로 정답을 고르지 않도록 주의하세요. 최종 정답은 3, 5번입니다.',
+        rawNotes:
+          '● 1. 노화에따라 신경전당물질의 감소는 현저하게 두드러진다\n12p X 2. 30대에비해 노안심박 60퍼 감소한다 -> 최대호흡능력\n• 3. 하지근력이 상지근력보다 현저히 감소한다\nX 4. 노화에따라 근섬유와 지방조직이 감소한다 -> 지방조직은 증가\n● 5. 노화에따라 뼈 감소는 osteoclast가 osteoblast보다 활성이 크기 때문이다 -> 파골세포 조골세포',
+        keywords: ['하지근력', '상지근력', 'osteoclast', 'osteoblast', '파골세포', '조골세포', '지방조직'],
+      },
+      {
+        id: 'Q1-4',
+        chapter: '1단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '정상세포는 일정한 횟수의 분열이 일어나고 난 후에 더 이상 분열하지 못하는데 ~~~, 이러한 현상을 발견한 사람의 이름을 따서()라고 한다.',
+        subnote: '',
+        answerText: '최종 정답: 헤이플릭의 한계 (Hayflick limit)',
+        rejudgementNote: '',
+        rawNotes: '[헤이플릭의 한계]',
+        keywords: ['헤이플릭', '한계', 'Hayflick'],
+      },
+      {
+        id: 'Q1-5',
+        chapter: '1단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '미토콘드리아 DNA가 핵 DNA보다 불안정한 이유?',
+        subnote: '',
+        answerText:
+          '미토콘드리아는 전자전달계에서 활성산소종(ROS)이 생성되는 주된 세포소기관이자 ROS의 영향을 크게 받는 곳으로, mtDNA가 ROS에 지속적으로 노출되어 돌연변이와 손상에 더 민감하기 때문입니다.',
+        rejudgementNote: '',
+        rawNotes:
+          '미토콘드리아는 활성 산소종을 생성하는 주된 세포소기관으로 ROS에 의해 손상받아 기능 저하가 발생한다. 미토콘드리아의 내부는 막의 전자전달계에 의해 생성된 활성산소에 노출되므로 미토콘드리아 DNA가 핵 DNA보다 불안정하다.',
+        keywords: ['미토콘드리아', '활성 산소종', 'ROS', '전자전달계', '핵 DNA'],
+      },
+
+      // ---------------- 2단원 ----------------
+      {
+        id: 'Q2-1',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '노화에 대해 옳지않은것 모두 고르시오.',
+        subnote: '최종 확정 정답: 2번, 4번 · 원문 표기(•, ×, ●) 및 메모 보존',
+        options: [
+          {
+            label: '1) 1900년대 주 사망원인은 인플루엔자 폐렴 결핵이다',
+            raw: '• 1) 1900년대 주 사망원인은 인플루엔자 폐 렴 결핵이다 / 원문 메모: 졸중이다 감염성질환',
+            mark: '• 1)',
+            note: '1900년대 주요 사망원인은 감염성질환(인플루엔자·폐렴·결핵 등)으로 옳은 설명',
+            isMarked: false,
+          },
+          {
+            label: '2) 1990년대 노화국립기관이 설립되었다',
+            raw: '× 2) 노화국립기관 1990년대 1974년',
+            mark: '× 2)',
+            note: 'NIA는 1974년 설립 · 옳지 않은 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '3) 성숙 단계에 대한 옳은 설명',
+            raw: '3) 성숙 단계에 대한 옳은 설명',
+            mark: '',
+            note: '성숙 단계 = 기능이 최적 상태로 유지되며 천천히 쇠퇴',
+            isMarked: false,
+          },
+          {
+            label: '4) 현대과학에서 노화연구를 위한 생물모델 선정시 분류학을 기준으로한다?',
+            raw: '● 4) 현대과학에서 노화연구를 위한 생물모델 선정시 분류학을 기준으로한다?',
+            mark: '● 4)',
+            note: '분류학 → 계통발생학 · 옳지 않은 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '5) 흰 철갑상어는 노쇠없이 바로 죽는다',
+            raw: '• 5) 흰 철갑상어는 노쇠없이 바로 죽는다',
+            mark: '• 5)',
+            note: '노쇠 단계가 뚜렷하지 않음',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 2번, 4번\n해설: 2번 노화국립기관(NIA)은 1990년이 아니라 1974년에 설립되었습니다. 4번 생물모델 선정·분류는 분류학이 아니라 계통발생학에 기초합니다.',
+        rejudgementNote: '원문 4번 앞의 ● 표기를 정오 표시와 혼동하지 말고, 문제(옳지 않은 것) 기준으로 2, 4번을 고르세요.',
+        rawNotes:
+          '• 1) 1900년대 주 사망원인은 인플루엔자 폐렴 결핵이다 (메모: 졸중이다 감염성질환)\n× 2) 노화국립기관 1990년대 1974년\n3) 성숙 단계에 대한 옳은 설명\n● 4) 현대과학에서 노화연구를 위한 생물모델 선정시 분류학을 기준으로한다?\n• 5) 흰 철갑상어는 노쇠없이 바로 죽는다',
+        keywords: ['1974년', 'NIA', '계통발생학', '감염성질환'],
+      },
+      {
+        id: 'Q2-2',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '세포주, 암세포, 초대배양세포, 줄기세포, 복제성 세포배양 설명 중 알맞은 것을 고르시오.',
+        subnote: '원문 레이아웃상 2~4번 문항과 보기가 혼합되어 표기됨 · 세포배양 5유형 개념 대조 필요',
+        options: [
+          { label: '1) 암세포', raw: '1) 암세포', mark: '', note: '', isMarked: false },
+          { label: '2) 세포주', raw: '2) 세포주', mark: '', note: '', isMarked: false },
+          { label: '3) 초대배양세포', raw: '3) 초대배양세포', mark: '', note: '', isMarked: false },
+          { label: '4) 줄기세포', raw: '4) 줄기세포', mark: '', note: '', isMarked: false },
+          { label: '5) 복제성 세포배양', raw: '5) 복제성 세포배양', mark: '', note: '', isMarked: false },
+        ],
+        answerText:
+          '문항 구성상 2~4번 문항과 보기가 혼합 수록된 문항입니다.\n핵심 정리: 초대배양세포(생체 조직에서 직접 분리, 제한된 증식), 복제성 세포배양(계대배양·분열 횟수 한계), 세포주(불멸화 등 특성 획득 세포집단), 줄기세포(자가재생·분화능), 암세포(비정상적 증식·불멸화 경향).',
+        rejudgementNote: '선지 정보가 일부 불명확하므로 5가지 세포/배양 개념의 정의를 각각 구분해 두세요.',
+        rawNotes: '원문 레이아웃상 2~4번 문항과 보기가 혼합되어 표기됨.',
+        keywords: ['세포주', '암세포', '초대배양세포', '줄기세포', '복제성 세포배양'],
+      },
+      {
+        id: 'Q2-3',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '피부 섬유아세포를 직접 분리해 배양하는 방법은?',
+        subnote: 'PDF 표기: 3) 초대배양세포 (2, 3번 표시 혼재) · 연습문항(6번 5-1) 대조 참고',
+        options: [
+          { label: '1) 암세포', raw: '1) 암세포', mark: '', note: '', isMarked: false },
+          { label: '2) 세포주', raw: '2) 세포주', mark: '', note: '', isMarked: false },
+          { label: '3) 초대배양세포', raw: '3) 초대배양세포 (2, 3번 표시 혼재)', mark: '3)', note: '원문 표기 3) 초대배양세포', isMarked: true },
+          { label: '4) 줄기세포', raw: '4) 줄기세포', mark: '', note: '', isMarked: false },
+          { label: '5) 복제성 세포배양', raw: '5) 복제성 세포배양', mark: '', note: '', isMarked: false },
+        ],
+        answerText:
+          '원문 표기 기준: 3) 초대배양세포\n참고: 연습문항(6번 5-1)에서는 복제성 세포배양으로 표기된 부분도 있으므로, 생체에서 직접 분리한 일차 배양(초대배양세포)과 계대 증식 관찰용 복제성 세포배양 개념을 함께 확인하세요.',
+        rejudgementNote: '문항 구성에 따라 초대배양세포 또는 복제성 세포배양으로 표기된 곳이 있어 두 용어의 차이를 명확히 구분해야 합니다.',
+        rawNotes: '3) 초대배양세포 (2, 3번 표시 혼재)',
+        keywords: ['초대배양세포', '복제성 세포배양', '섬유아세포'],
+      },
+      {
+        id: 'Q2-4',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '신경세포, 근육세포와같이 제한된 증식능력을 가지는 세포를 배양하는 방법은?',
+        subnote: 'PDF 표기: ⑤ 4) (원문 보기 표기 일부 불명확/혼재) · 초대배양세포 개념 확인',
+        options: [
+          { label: '줄기세포', raw: '줄기세포', mark: '', note: '', isMarked: false },
+          { label: '복제성 세포배양', raw: '복제성 세포배양', mark: '', note: '', isMarked: false },
+          { label: '초대배양세포', raw: '초대배양세포', mark: '초대배양세포', note: '생체 분리·제한된 증식 능력', isMarked: true },
+          { label: '⑤ 4) (원문 표기)', raw: '⑤ 4) (원문 보기 표기 일부 불명확/혼재)', mark: '⑤ 4)', note: '원문 보기 표기 일부 불명확/혼재', isMarked: false },
+        ],
+        answerText:
+          '원문 표기: ⑤ 4) (원문 보기 표기 일부 불명확/혼재)\n개념 해설: 생체 조직에서 직접 분리하여 제한된 증식 능력을 보이는 배양은 초대배양세포(primary cell culture) 특성과 연결됩니다.',
+        rejudgementNote: '원문 보기 번호·기호가 혼재되어 있으므로 문항 텍스트와 초대배양세포 개념을 함께 대조하세요.',
+        rawNotes: '⑤ 4) (원문 보기 표기 일부 불명확/혼재)',
+        keywords: ['초대배양세포', '제한된 증식능력', '신경세포', '근육세포'],
+      },
+      {
+        id: 'Q2-5',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '다음 중 옳지 않은 것을 모두 고르시오.',
+        subnote: '최종 확정 정답: 1번, 2번 (3번 사망률 정의는 O) · 원문 메모 보존',
+        options: [
+          {
+            label: '1) 1900년대 주요 사망원인은 심장질환과 뇌졸중이다',
+            raw: '1) 1900년대 주요 사망원인은 심장질환과 뇌졸중이다 (PDF 메모: 졸중이다 감염성질환)',
+            mark: '정답(옳지 않음)',
+            note: '졸중이다 감염성질환',
+            isMarked: true,
+          },
+          {
+            label: '2) 1990년대 노화국립기관이 설립되었다.',
+            raw: '2) 1990년대 노화국립기관이 설립되었다. (PDF 메모: 1974년)',
+            mark: '정답(옳지 않음)',
+            note: '1974년',
+            isMarked: true,
+          },
+          {
+            label: '3) 노화에 따른 사망률 증가는 노인인구통계학 연구분야에서는 유용하나 노화연구자들에게는 유용하지 못하다',
+            raw: '3) 노화에 따른 사망률 증가는 노인인구통계학 연구분야에서는 유용하나 노화연구자들에게는 유용하지 못하다',
+            mark: 'O (옳은 설명)',
+            note: '인구통계학에는 유용, 노화생물학 기전 연구에는 한계',
+            isMarked: false,
+          },
+          {
+            label: '4) 붉은연어는 노화가 바로 죽음으로 연결된다',
+            raw: '4) 붉은연어는 노화가 바로 죽음으로 연결된다',
+            mark: '',
+            note: '',
+            isMarked: false,
+          },
+          {
+            label: '5) 흰철갑상어는 노화가 나타나지 않는다',
+            raw: '• 5) 흰철갑상어는 노화가 나타나지 않는다',
+            mark: '• 5)',
+            note: '노쇠 단계 뚜렷하지 않음',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 1번, 2번\n해설: 1번 1900년대 주요 사망원인은 감염성질환(인플루엔자·폐렴·결핵 등)이고, 2번 NIA는 1974년 설립입니다. 3번 사망률 증가 정의는 인구통계학에는 유용하나 노화생물학 연구자 입장에서는 생물학적 기전 설명에 한계가 있어 옳은 설명입니다.',
+        rejudgementNote: '3번 선지는 \'옳은 설명\'이므로 "옳지 않은 것을 모두 고르시오" 문제에서는 고르지 않습니다.',
+        rawNotes:
+          '1) 1900년대 주요 사망원인은 심장질환과 뇌졸중이다 (메모: 졸중이다 감염성질환)\n2) 1990년대 노화국립기관이 설립되었다. (메모: 1974년)\n• 5) 흰철갑상어는 노화가 나타나지 않는다',
+        keywords: ['1900년대', '감염성질환', '1974년', '사망률', '인구통계학'],
+      },
+      {
+        id: 'Q2-6',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '수명이 정확하게 결정된 첫 번째 동물은?',
+        subnote: '최종 확정 정답: 4) 초파리 · PDF 메모: 초파리',
+        options: [
+          { label: '1) 아프리카 벌거숭이 두더지 쥐', raw: '1) 아프리카 벌거숭이 두더지 쥐', mark: '', note: '', isMarked: false },
+          { label: '2) 꿀벌', raw: '2) 꿀벌', mark: '', note: '', isMarked: false },
+          { label: '3) 쥐', raw: '3) 쥐', mark: '', note: '', isMarked: false },
+          { label: '4) 초파리', raw: '4) 초파리 (PDF 메모: 초파리)', mark: '메모: 초파리', note: '초파리 · 수명 유전학 연구 활용', isMarked: true },
+          { label: '5) (공란)', raw: '5) (공란)', mark: '', note: '', isMarked: false },
+        ],
+        answerText: '최종 정답: 4) 초파리\n해설: 초파리(Drosophila)는 수명이 정확하게 결정된 첫 번째 동물 모델로 수명의 유전학 연구에 활용됩니다.',
+        rejudgementNote: '',
+        rawNotes: '초파리',
+        keywords: ['초파리'],
+      },
+      {
+        id: 'Q2-7',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '비슷한 크기의 다른 포유류보다 2~3배 긴 수명을 지니고 무리를 짓는 동물은?',
+        subnote: '최종 확정 정답: 1) 아프리카 벌거숭이 두더지 쥐 · PDF 표기: ●',
+        options: [
+          { label: '1) 아프리카 벌거숭이 두더지 쥐', raw: '● 1) 아프리카 벌거숭이 두더지 쥐', mark: '●', note: '최종정답', isMarked: true },
+          { label: '2) 꿀벌', raw: '2) 꿀벌', mark: '', note: '', isMarked: false },
+          { label: '3) 쥐', raw: '3) 쥐', mark: '', note: '', isMarked: false },
+          { label: '4) 초파리', raw: '4) 초파리', mark: '', note: '', isMarked: false },
+          { label: '5) (공란)', raw: '5) (공란)', mark: '', note: '', isMarked: false },
+        ],
+        answerText: '최종 정답: 1) 아프리카 벌거숭이 두더지 쥐',
+        rejudgementNote: '',
+        rawNotes: '● 아프리카 벌거숭이 두더지 쥐',
+        keywords: ['아프리카 벌거숭이 두더지 쥐'],
+      },
+      {
+        id: 'Q2-8',
+        chapter: '2단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '번식능력은 영양적 상태에 따라 결정되고 (원문: 번식능력은 영양적 상태에 따라 결정되고)',
+        subnote: '최종 확정 정답: 2) 꿀벌 · PDF 메모: 꿀벌',
+        options: [
+          { label: '1) 아프리카 벌거숭이 두더지 쥐', raw: '1) 아프리카 벌거숭이 두더지 쥐', mark: '', note: '', isMarked: false },
+          { label: '2) 꿀벌', raw: '2) 꿀벌 (PDF 메모: 꿀벌)', mark: '메모: 꿀벌', note: '로열젤리 섭취 여부에 따른 여왕벌 분화 등 영양 영향', isMarked: true },
+          { label: '3) 쥐', raw: '3) 쥐', mark: '', note: '', isMarked: false },
+          { label: '4) 초파리', raw: '4) 초파리', mark: '', note: '', isMarked: false },
+          { label: '5) (공란)', raw: '5) (공란)', mark: '', note: '', isMarked: false },
+        ],
+        answerText: '최종 정답: 2) 꿀벌',
+        rejudgementNote: '',
+        rawNotes: '꿀벌',
+        keywords: ['꿀벌'],
+      },
+      {
+        id: 'Q2-9',
+        chapter: '2단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '( )은 20-30대에 발생하는 조로증으로 dna 복제 유지 및 변성에 관여하는 ( ) 유전자의 변이로 일어난다.',
+        subnote: '',
+        answerText: '최종 정답: 베르너 증후군, WRN',
+        rejudgementNote: '',
+        rawNotes: '베르너 증후군/ WRN',
+        keywords: ['베르너 증후군', 'WRN'],
+      },
+      {
+        id: 'Q2-10',
+        chapter: '2단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '분류학은 노화연구에 있어서 ~~~~, ()에 기초한 분류체계를 통해 노화현상을 연구한다',
+        subnote: '',
+        answerText: '최종 정답: 계통발생학',
+        rejudgementNote: '',
+        rawNotes: '[계통발생학]',
+        keywords: ['계통발생학'],
+      },
+      {
+        id: 'Q2-11',
+        chapter: '2단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '노화 생물학 연구에 이용하는 생물 장단점 서술.',
+        subnote: '',
+        answerText:
+          '· 균류: 환경 요인 연구에 유용, 암호화-조절 서열 비율이 높아 유전자 연구 용이, 넓은 수명 범위, 대량배양 가능.\n· 곤충: 환경 변화로 생활사 조절 용이, 짧은 수명, 높은 번식력, 유전자 조작 쉬움(단점: 인간 유전자와 1:1 대응 한계).\n· 설치류: 인간과 생리학·생화학적 유사성 높음, 저렴한 사육, 식이·환경 제어 및 유전자 조작 용이.\n· 비인간 영장류: 유전적·생리적 유사성이 높아 인간 노화 연구에 적합하나 윤리적 문제, 높은 비용, 긴 수명이 단점.\n· 공통 한계: 인간 노화 과정을 완전히 동일하게 구현하기는 어려움.',
+        rejudgementNote: '',
+        rawNotes:
+          '1.균류 -노화에 영향을 주는 환경적 요소를 연구하는데 사용 가능한 모델 -지구의 모든 환경에서 살아감 -진핵생물이지만 암호화-조절 서열 비율이 높아 유전자 연구에 용이함 -수명의 범위가 넓음 -대량 배양이 용이함\n2.곤충 -가장 다양한 종류를 가진 종 -수명이 짧고 번식력이 높으며 유전적인 조작이 용이함 -환경의 변화를 통해 생활사를 조절하기가 쉬움\n3.설치류 -생리학 및 생화학적으로 유사성이 높음 -사육이 저렴함 -설치류의 식이와 환경 제어가 용이 -유전자 조작이 용이\n4. 비인간 영장류 -유전적인 유사성을 가져 인간 노화의 생물학적 기초를 연구하는데에 있어 최적의 동물 -나이에 따른 생리학적 감퇴가 인간과 유사 -제한점: 윤리적 문제, 비용',
+        keywords: ['균류', '곤충', '설치류', '비인간 영장류', '유전자', '윤리적 문제', '비용'],
+      },
+
+      // ---------------- 3단원 ----------------
+      {
+        id: 'Q3-1',
+        chapter: '3단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '노화에 따른 피부변화 옳지 않은 것은?',
+        subnote: '최종 확정 정답: 2번 또는 4번 (선지 정보 일부 불명확) · 원문 표기(●) 및 메모 보존',
+        options: [
+          {
+            label: '1) 진피에서 발단되는 피부세포의 숫자가 감소',
+            raw: '● 1. 진피에서 발단되는 피부세포의 숫자가 감소',
+            mark: '● 1.',
+            note: '진피 세포·콜라겐·엘라스틴 감소 맥락',
+            isMarked: false,
+          },
+          {
+            label: '2) 콜라겐 교차결합은 ~',
+            raw: '2. 콜라겐 교차결합은 ~ / 콜라겐의 강도를 증가시키고 탄력성을 떨어뜨린다',
+            mark: '일부 보기 불명확',
+            note: '비효소적 교차결합 증가 → 강도↑, 탄력성 소실',
+            isMarked: true,
+          },
+          {
+            label: '3) 표피세포의 감소는 피부를 외부 환경인자로부터 취약하게 만듬',
+            raw: '● 3. 표피세포의 감소는 피부를 외부 환경인자로부터 취약하게 만듬',
+            mark: '● 3.',
+            note: '옳은 설명',
+            isMarked: false,
+          },
+          {
+            label: '4) 광선천력섬유증(solar elastosis) ~ 콜라겐, 엘라스틴~',
+            raw: '4. 광선천력섬유증(solar elastosis) ~ 콜라겐, 엘라스틴~ / 26p 광선탄력섬유증: 자외선에 의한 장기적인 피부손상',
+            mark: '일부 보기 불명확',
+            note: '26p 광선탄력섬유증: 자외선에 의한 장기적인 피부손상 · 비정상 탄력조직 축적',
+            isMarked: true,
+          },
+          {
+            label: '5) 피하지방의 감소는 주름을 촉진시킨다',
+            raw: '● 5. 피하지방의 감소는 주름을 촉진시킨다',
+            mark: '● 5.',
+            note: '옳은 설명',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 2번 또는 4번 (선지 정보 일부 불명확)\n해설: 콜라겐 교차결합은 비효소적 교차결합 증가로 탄력성을 떨어뜨리고, 광선탄력섬유증(solar elastosis)은 자외선 손상으로 진피에 비정상적 탄력조직이 축적되는 현상입니다.',
+        rejudgementNote: '원문 2번·4번 문장이 일부 축약 연습문항되어 있으므로 두 개념의 정확한 정의를 함께 복습하세요.',
+        rawNotes:
+          '● 1. 진피에서 발단되는 피부세포의 숫자가 감소\n2. 콜라겐 교차결합은 ~ (메모: 콜라겐의 강도를 증가시키고 탄력성을 떨어뜨린다)\n● 3. 표피세포의 감소는 피부를 외부 환경인자로부터 취약하게 만듬\n4. 광선천력섬유증(solar elastosis) ~ 콜라겐, 엘라스틴~ (메모: 26p 광선탄력섬유증: 자외선에 의한 장기적인 피부손상)\n● 5. 피하지방의 감소는 주름을 촉진시킨다',
+        keywords: ['콜라겐', '탄력성', '광선탄력섬유증', '자외선', '피하지방'],
+      },
+      {
+        id: 'Q3-2',
+        chapter: '3단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '인간수정체에 존재하는( ) 단백질은 수정체의 투명성에 관여하는데 노화 진행시( ) 단백질의 발현량 및 기능의 감소가 수정체 투명성을 감소시킨다',
+        subnote: '',
+        answerText: '최종 정답: 크리스탈린, α-크리스탈린 (알파-크리스탈린)',
+        rejudgementNote: '',
+        rawNotes: '[크리스탈린, 알파- 크리스탈린]',
+        keywords: ['크리스탈린', '알파', '투명성'],
+      },
+      {
+        id: 'Q3-3',
+        chapter: '3단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '노인성 난청 관한 문제 올바르게 짝지어 진 것은?',
+        subnote: '강의 슬라이드 대조 핵심 정답: A · 원문 표기(•, ×, ●) 및 메모 보존',
+        options: [
+          {
+            label: 'A 노인성 난청 주 원인은 내이 변화',
+            raw: '• A 노인성 난청 주 원인은 내이 변화',
+            mark: '• A',
+            note: '내이(코르티 기관 유모세포·부동섬모 등) 변화 · 핵심 정답',
+            isMarked: true,
+          },
+          {
+            label: 'B 수정체 투명성 감소되는 녹내장의 주 원인은 환경적 요인',
+            raw: '× B 수정체 투명성 감소되는 녹내장의 주 원인은 환경적 요인 / 메모: 백내장',
+            mark: '× B',
+            note: '수정체 투명성 감소는 백내장(녹내장 아님)',
+            isMarked: false,
+          },
+          {
+            label: 'C 노인 시력 저하 주 원인 황반변성',
+            raw: '× C 노인 시력 저하 주 원인 황반변성',
+            mark: '× C',
+            note: '수정체 굴절력·탄력성 변화 및 망막·황반 변화 등 대조',
+            isMarked: false,
+          },
+          {
+            label: 'D 노인 미각 후각 변화는 거의 없다',
+            raw: '● D 노인 미각 후각 변화는 거의 없다 / 메모: 11p',
+            mark: '● D (메모: 11p)',
+            note: '강의 슬라이드상 미각·후각 변화 존재 → 4번/D 틀린 진술 주의',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '강의 슬라이드 대조 핵심 정답: A (노인성 난청 주 원인은 내이 변화)\n해설: 노인성 난청의 주 원인은 내이 변화입니다. B에서 수정체 투명성 감소는 녹내장이 아니라 백내장과 관련됩니다.',
+        rejudgementNote:
+          '강의 슬라이드에서는 노화에 따라 미각과 후각이 변한다고 설명하므로, "미각·후각 변화가 거의 없다"는 진술(D/4번)은 강의 내용과 배치되어 주의가 필요합니다.',
+        rawNotes:
+          '• A 노인성 난청 주 원인은 내이 변화\n× B 수정체 투명성 감소되는 녹내장의 주 원인은 환경적 요인 (메모: 백내장)\n× C 노인 시력 저하 주 원인 황반변성\n● D 노인 미각 후각 변화는 거의 없다 (메모: 11p)',
+        keywords: ['내이', '백내장', '미각', '후각'],
+      },
+      {
+        id: 'Q3-4',
+        chapter: '3단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '노화에 따른 에너지 평형에 대해 대사와 관련해 서술',
+        subnote: '',
+        answerText:
+          '에너지 평형은 에너지 섭취 - 에너지 소모로 정의됩니다. 노화에 따라 신체활동량과 골격근량이 줄면서 휴식기·활동기 에너지 소비량이 급격히 감소하며, 섭취량 감소보다 소비량 감소가 더 커 양의 에너지 평형이 되기 쉽습니다(개인차 존재).',
+        rejudgementNote: '',
+        rawNotes:
+          '노화로 인해 에너비 소비 감소량이 에너지 섭취 감소량보다 커진다. 운동 부족으로 인한 근육의 감소는 에너지 소비 감소를 가속화해 양의 에너지 평형이 된다.',
+        keywords: ['에너지 소비', '에너지 섭취', '근육', '양의 에너지 평형'],
+      },
+      {
+        id: 'Q3-5',
+        chapter: '3단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '노화관련 틀린것 2개',
+        subnote: '최종 확정 정답: 1번, 4번 · 원문 표기(×, •, ●) 및 메모 보존',
+        options: [
+          {
+            label: '1. 침 분비 감소는 소화에 영향을 준다',
+            raw: '40p × 1. 침 분비 감소는 소화에 영향을 준다 / 메모: 침 분비량이 줄지만, 효소의 농도는 변하지 않아 소화에 있어 장애가되지 않음',
+            mark: '40p × 1.',
+            note: '효소 농도 유지 → 소화에 큰 장애 안 됨 · 틀린 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '2. 칼슘과 비타민D 소장흡수 감소는 노화된 여성에게서 두드러진다.',
+            raw: '• 2. 칼슘과 비타민D 소장흡수 감소는 노화된 여성에게서 두드러진다.',
+            mark: '• 2.',
+            note: '옳은 설명',
+            isMarked: false,
+          },
+          {
+            label: '3. 사구체 혈관 감소는 30대부터 시작된다',
+            raw: '● 3. 사구체 혈관 감소는 30대부터 시작된다',
+            mark: '● 3.',
+            note: '30대부터 점진적 감소 · 옳은 설명',
+            isMarked: false,
+          },
+          {
+            label: '4. 면역세포 수가 감소한다',
+            raw: '50p × 4. 면역세포 수가 감소한다 / 메모: 호중구, 대식세포의 수는 노화에 따라 감소하지 않지만, 식세포 기능 저하로 선천면역이 소실됨',
+            mark: '50p × 4.',
+            note: '면역세포 군별 증감 양상 상이(일률적 감소 아님) · 틀린 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '5. 미감작 t세포 세포 수가 감소한다.',
+            raw: '• 5. 미감작 t세포 세포 수가 감소한다.',
+            mark: '• 5.',
+            note: '미감작(naïve) T세포 수 감소 · 옳은 설명',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 1번, 4번\n해설: 1번 침 분비량이 줄어도 효소 농도가 유지되어 소화에 큰 지장이 없고, 4번 모든 면역세포 수가 일률적으로 감소한다고 단정하기 어렵습니다(미감작 T세포 수 감소는 5번).',
+        rejudgementNote: '10단원 강의 슬라이드에서도 naïve T세포 감소와 함께 memory T·CD8 상대적 비율 변화 등 세포군별 차이를 강조합니다.',
+        rawNotes:
+          '40p × 1. 침 분비 감소는 소화에 영향을 준다 (메모: 침 분비량이 줄지만, 효소의 농도는 변하지 않아 소화에 있어 장애가되지 않음)\n• 2. 칼슘과 비타민D 소장흡수 감소는 노화된 여성에게서 두드러진다.\n● 3. 사구체 혈관 감소는 30대부터 시작된다\n50p × 4. 면역세포 수가 감소한다 (메모: 호중구, 대식세포의 수는 노화에 따라 감소하지 않지만, 식세포 기능 저하로 선천면역이 소실됨)\n• 5. 미감작 t세포 세포 수가 감소한다.',
+        keywords: ['침 분비', '효소의 농도', '칼슘', '비타민D', '사구체', '호중구', '대식세포', '미감작'],
+      },
+
+      // ---------------- 4단원 ----------------
+      {
+        id: 'Q4-1',
+        chapter: '4단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '노화에 대한 설명으로 옳은 것을 모두 고르시오',
+        subnote: '최종 확정 정답: 1번, 3번 · 원문 표기(●, ×) 및 메모 보존',
+        options: [
+          {
+            label: '1) 노화로 베타 아드레날린성 감소로 심장박동수가 감소한다',
+            raw: '● 1) 노화로 베타 아드레날린성 감소로 심장박동수가 감소한다',
+            mark: '● 1)',
+            note: '동방결절 수용체 감소 → 최대 심박수 감소 · 옳은 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '2) 고혈압으로 인한 사망률이 증가한다',
+            raw: '× 2) 고혈압으로 인한 사망률이 증가한다 / 메모: 고혈압 자체의 사망률은 낮지만, 다른 심장병 위험인자를 높일 수 있음',
+            mark: '× 2)',
+            note: '고혈압 자체 사망률은 낮음',
+            isMarked: false,
+          },
+          {
+            label: '3) 제2형 당뇨병은 환경요인이다',
+            raw: '● 3) 제2형 당뇨병은 환경요인이다',
+            mark: '● 3)',
+            note: '환경·생활습관 요인 영향 · 옳은 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '4) 골다공증은 파골세포에 의한 것이 주요 인이다',
+            raw: '× 4) 골다공증은 파골세포에 의한 것이 주요 인이다 / 메모: 노화에 따라 조골세포를 활성화 하는 인자들이 감소',
+            mark: '× 4)',
+            note: '조골 활성인자·폐경 후 에스트로겐 감소 등 연관',
+            isMarked: false,
+          },
+        ],        answerText:
+          '최종 정답: 1번, 3번\n해설: 1번은 노화에 따른 β-아드레날린성 반응·수용체 감소와 심박수 반응 저하, 3번은 제2형 당뇨병의 환경·대사 요인 연관성을 나타냅니다.',
+        rejudgementNote: '',
+        rawNotes:
+          '● 1) 노화로 베타 아드레날린성 감소로 심장박동수가 감소한다\n× 2) 고혈압으로 인한 사망률이 증가한다 (메모: 고혈압 자체의 사망률은 낮지만, 다른 심장병 위험인자를 높일 수 있음)\n● 3) 제2형 당뇨병은 환경요인이다\n× 4) 골다공증은 파골세포에 의한 것이 주요 인이다 (메모: 노화에 따라 조골세포를 활성화 하는 인자들이 감소)',
+        keywords: ['베타 아드레날린성', '심장박동수', '제2형 당뇨병', '조골세포'],
+      },
+      {
+        id: 'Q4-2',
+        chapter: '4단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '()단백질은 미세소관에 결합하여 안정성을 제공하는데()에 의하여 구조가 변 하면? 불안정해지면?()을 형성하여 신경 전달에 영향을 줄 수 있다.',
+        subnote: '',
+        answerText: '최종 정답: 타우, 인산화, 신경섬유 매듭(쌍나선섬유)',
+        rejudgementNote: '',
+        rawNotes: '타우 / 인산화 / 쌍나선섬유',
+        keywords: ['타우', '인산화', '쌍나선섬유', '신경섬유 매듭'],
+      },
+      {
+        id: 'Q4-3',
+        chapter: '4단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '신경섬유의 매듭형성에는 ( )단백질이 영향을 미친다. 파킨슨병에서는 루이소체가 관찰되는데, 이 단백질의 구조 유지에 관여하는 것은 유비퀴틴과( ) 이다',
+        subnote: '',
+        answerText: '최종 정답: 타우(tau), α-시뉴클레인(alpha-synuclein)',
+        rejudgementNote: '강의 슬라이드에서는 유비퀴틴과 α-시뉴클레인이 루이소체 구조 유지 및 병리적 축적물·표지와 관련된다고 다룹니다.',
+        rawNotes: '[타우단백질, alpha synuclein]',
+        keywords: ['타우단백질', 'alpha synuclein', '시뉴클레인', '유비퀴틴'],
+      },
+      {
+        id: 'Q4-4',
+        chapter: '4단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '노화에 따른 제2형 당뇨가 발생하는 이유를 노화에 따른 근육량, sarcopenia와 관련하여 서술하시오.',
+        subnote: '',
+        answerText:
+          'Sarcopenia(근감소증)로 골격근량이 감소하고 활동량이 줄어들면 기초대사량과 전체 에너지 소비가 감소합니다. 에너지 소비 감소량이 섭취 감소량보다 커져 양의 에너지 평형과 체지방 축적이 일어나며, 이로 인한 인슐린 저항성 증가가 제2형 당뇨병 발생으로 이어집니다.',
+        rejudgementNote: '',
+        rawNotes:
+          '노화에 따른 근육량의 감소로 양의 에너지 평형이 된다. 체지방의 증가와 인슐린 저항성의 증가로 제 2형 당뇨가 발생한다.',
+        keywords: ['근육량', 'sarcopenia', '양의 에너지 평형', '체지방', '인슐린 저항성', '제 2형 당뇨'],
+      },
+      {
+        id: 'Q4-5',
+        chapter: '4단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '아포지단백질도 유전자와 알츠하이머 사이의 연관성에 대해 서술',
+        subnote: '',
+        answerText:
+          '19번 염색체의 ApoE 유전자 중 ε4 대립인자는 알츠하이머병 위험인자입니다. ApoE4 단백질은 E3 등에 비해 아밀로이드 베타(Aβ) 청소·분해 활성이 낮고 응집을 촉진하여 아밀로이드반 축적 및 알츠하이머 발병 가능성을 높입니다.',
+        rejudgementNote: '',
+        rawNotes:
+          '아포지 단백질 E는 3개의 대립인자 £2, £3, ε4를 가진다. £4가 발현된 E4 단백질은 aẞ 집합체 분해능력이 낮아 대립유전자 £4를 가질때 aẞ 집합체가 더 많이 응집된다. 이때 알츠하이머의 가능성이 높아진다.',
+        keywords: ['아포지 단백질 E', 'ApoE', '대립인자', 'E4', '알츠하이머'],
+      },
+
+      // ---------------- 5단원 ----------------
+      {
+        id: 'Q5-1',
+        chapter: '5단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: 'DNA가닥을 직접 절단하는 활성산소종 은?',
+        subnote: '최종 확정 정답: A) hydroxyl radical',
+        options: [
+          { label: 'A) hydroxyl radical', raw: 'A) hydroxyl radical', mark: 'A)', note: '반응성 매우 높고 DNA 손상·가닥 절단과 연관', isMarked: true },
+        ],
+        answerText: '최종 정답: A) hydroxyl radical (수산화 라디칼)',
+        rejudgementNote: '',
+        rawNotes: 'A) hydroxyl radical',
+        keywords: ['hydroxyl radical', '수산화 라디칼'],
+      },
+      {
+        id: 'Q5-2',
+        chapter: '5단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: 'ROS에 대한 방어체계 중 간에서 가장 활성이 높고 금속이온을 필요로하는 효소는?',
+        subnote: '최종 확정 정답: 1) SOD · PDF 메모: 4 SOD',
+        options: [
+          { label: '1) SOD', raw: '1) SOD (PDF 메모: 4 SOD)', mark: '메모: 4 SOD', note: '금속이온(Mn, Cu/Zn) 보유 항산화 효소', isMarked: true },
+          { label: '2) CAT', raw: '2) CAT', mark: '', note: '', isMarked: false },
+          { label: '3) Vit E', raw: '3) Vit E', mark: '', note: '', isMarked: false },
+          { label: '4) Vit C', raw: '4) Vit C', mark: '', note: '', isMarked: false },
+          { label: '5) 레스베라트롤', raw: '5) 레스베라트롤', mark: '', note: '', isMarked: false },
+        ],
+        answerText: '최종 정답: 1) SOD\n해설: SOD는 금속이온(Mn 또는 Cu/Zn)을 보조인자로 가지며 활성산소(슈퍼옥사이드)를 과산화수소로 전환하는 항산화 효소입니다.',
+        rejudgementNote: '',
+        rawNotes: '4 SOD',
+        keywords: ['SOD', '금속이온'],
+      },
+      {
+        id: 'Q5-3',
+        chapter: '5단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: 'ROS에 대한 식이성 항산화제 중, NO의 생성증가를 이용하여 항산화작용을 하는 것은?',
+        subnote: '최종 확정 정답: 5) 레스베라트롤 · PDF 메모: 4) 3) Vit C',
+        options: [
+          { label: '1) SOD', raw: '1) SOD', mark: '', note: '', isMarked: false },
+          { label: '2) CAT', raw: '2) CAT', mark: '', note: '', isMarked: false },
+          { label: '3) Vit C', raw: '3) Vit C (PDF 메모: 4) 3) Vit C)', mark: '메모: 4) 3) Vit C', note: '원문 메모 표기', isMarked: false },
+          { label: '4) Vit E', raw: '4) Vit E', mark: '', note: '', isMarked: false },
+          { label: '5) 레스베라트롤', raw: '5) 레스베라트롤', mark: '최종정답', note: 'NO 생성 증가·혈관 관련 작용', isMarked: true },
+        ],
+        answerText: '최종 정답: 5) 레스베라트롤',
+        rejudgementNote: '원문 메모의 3) Vit C 표기와 달리 최종 확정 정답표 기준 5) 레스베라트롤로 정리되었습니다.',
+        rawNotes: '4) 3) Vit C',
+        keywords: ['레스베라트롤', 'NO'],
+      },
+      {
+        id: 'Q5-4',
+        chapter: '5단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '자체의 항산화능력과 질산화물 생성증가를 통한 혈관확장으로 심장관련 호소발현증가시키는 물질은?',
+        subnote: '최종 확정 정답: 5) 레스베라트롤',
+        options: [
+          { label: '1) SOD', raw: '1) SOD', mark: '', note: '', isMarked: false },
+          { label: '2) CAT', raw: '2) CAT', mark: '', note: '', isMarked: false },
+          { label: '3) Vit E', raw: '3) Vit E', mark: '', note: '', isMarked: false },
+          { label: '4) Vit C', raw: '4) Vit C', mark: '', note: '', isMarked: false },
+          { label: '5) 레스베라트롤', raw: '5) 레스베라트롤', mark: '최종정답', note: '', isMarked: true },
+        ],
+        answerText: '최종 정답: 5) 레스베라트롤',
+        rejudgementNote: '',
+        rawNotes: '1) SOD / 2) CAT / 3) Vit E / 4) Vit C / 5) 레스베라트롤',
+        keywords: ['레스베라트롤', '질산화물', '혈관확장'],
+      },
+      {
+        id: 'Q5-5',
+        chapter: '5단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: '지질과산화 지표 2개',
+        subnote: '',
+        answerText: '최종 정답: 4-HNE (4-hydroxynonenal), MDA (Malondialdehyde)',
+        rejudgementNote: '',
+        rawNotes: '4-hydroxyl-nonenal (HNE) Malondialdehyde (MDA)',
+        keywords: ['HNE', 'MDA', 'hydroxyl-nonenal', 'Malondialdehyde'],
+      },
+      {
+        id: 'Q5-6',
+        chapter: '5단원',
+        type: '단답형',
+        year: '연습문항',
+        prompt: 'ROS 중 가장 반응성이 높은 것은 ( )이고, 주요 생성경로는 금속이온을 이용하는 () 반응이다',
+        subnote: '',
+        answerText: '최종 정답: 수산화 라디칼(hydroxyl radical), 펜톤(Fenton) 반응',
+        rejudgementNote: '',
+        rawNotes: '[hydroxyl radical, 펜톤반응]',
+        keywords: ['hydroxyl radical', '수산화 라디칼', '펜톤반응', 'Fenton'],
+      },
+      {
+        id: 'Q5-7',
+        chapter: '5단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '생물학적 활성산소종 기전에 대해 설명',
+        subnote: '',
+        answerText:
+          '· NADPH oxidase: NADPH 전자를 산소에 전달해 슈퍼옥사이드 생성.\n· Lipoxygenase: 불포화지방산(아라키돈산·리놀레익산 등) 산화 및 자유기 생성 촉진.\n· Xanthine oxidase: 퓨린 대사·산화 과정에서 활성산소 생성 관여.\n· Endothelial NO synthase(eNOS): 산화스트레스·비짝지음 조건 등에서 ROS 생성에 관여.\n· 퍼옥시좀·마이크로좀(CYP450): 대사 과정 중 ROS 생성 가능(퍼옥시좀은 카탈라아제 농도가 높음).\n· 대식세포 등 식세포: 병원체·이물질 제거를 위해 호흡폭발(respiratory burst)을 통해 ROS 생성.',
+        rejudgementNote: '',
+        rawNotes:
+          '1.NADPH oxidase 전자를 NADPH로부터 막을 가로질러 산소에 전달하여 슈퍼옥사이드를 생성\n2. Lipoxygenase 아라키돈산과 리놀레익산의 산화를 촉진하고 산화된 물질은 자유기 생성을 촉진\n3. Xanthine oxidase 격렬한 운동으로 젠틴산화효소 촉매\n4.endothelial NO synthase NO 생성과 추가적인 활성산소종 생성\n5.퍼옥시좀의 지방산 대사과정 고농도의 카탈라제 존재로 크게 기여 못함\n6.마이크로좀 cytochrome p450 관련 효소가 외인성물질을 대사하는 과정에서 활성화산소 생성\n7.대식세포에 의한 활성산소 생성 식세포는 활성산소종을 생성하여 병원체나 이물질을 제거함',
+        keywords: ['NADPH oxidase', 'Lipoxygenase', 'Xanthine oxidase', 'endothelial NO synthase', '퍼옥시좀', '마이크로좀', '대식세포'],
+      },
+
+      // ---------------- 6단원 ----------------
+      {
+        id: 'Q6-1',
+        chapter: '6단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '세포노화 옳은것 모두 고르시오.',
+        subnote: '최종 확정 정답: 2번, 4번 · 원문 표기(①2 ), ★ 3), *5)) 보존',
+        options: [
+          {
+            label: '1) 노화 세포 항사멸단백질 bcl-2 감소',
+            raw: '1) 노화 세포 항사멸단백질 bcl-2 감소',
+            mark: '',
+            note: '노화세포는 세포사멸 저항성을 보이는 경향',
+            isMarked: false,
+          },
+          {
+            label: '2) 핵과 인 크기 증가',
+            raw: '①2 ) 핵과 인 크기 증가',
+            mark: '①2 )',
+            note: '세포노화 특징 · 최종정답',
+            isMarked: true,
+          },
+          {
+            label: '3) 외부인자에 과반응성',
+            raw: '★ 3) 외부인자에 과반응성',
+            mark: '★ 3)',
+            note: '원문 ★ 표기',
+            isMarked: false,
+          },
+          {
+            label: '4) 전사인자 양과 활성 감소',
+            raw: '4) 전사인자 양과 활성 감소',
+            mark: '최종정답',
+            note: '최종정답',
+            isMarked: true,
+          },
+          {
+            label: '5) 대사 변화 없기 때문에 사립체 수는 일정',
+            raw: '*5) 대사 변화 없기 때문에 사립체 수는 일정',
+            mark: '*5)',
+            note: '',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 2번, 4번\n해설: 세포노화(cellular senescence) 시 핵과 인의 크기 증가(2번) 등이 관찰되며, 확정 정답표 기준 2번과 4번이 정답입니다.',
+        rejudgementNote: '원문 ★ 3) 표기와 확정 정답표(2, 4번)를 함께 확인해 두세요.',
+        rawNotes:
+          '1) 노화 세포 항사멸단백질 bcl-2 감소\n①2 ) 핵과 인 크기 증가\n★ 3) 외부인자에 과반응성\n4) 전사인자 양과 활성 감소\n*5) 대사 변화 없기 때문에 사립체 수는 일정',
+        keywords: ['핵과 인', '전사인자', '세포노화'],
+      },
+      {
+        id: 'Q6-2',
+        chapter: '6단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: 'semi mitotic cell을 모두 고르시오.',
+        subnote: '최종 확정 정답: 간세포, 모낭세포 · 선택지/메모: 간세포 모낭세포',
+        options: [
+          { label: '간세포', raw: '간세포', mark: '최종정답', note: '간세포 모낭세포', isMarked: true },
+          { label: '모낭세포', raw: '모낭세포', mark: '최종정답', note: '간세포 모낭세포', isMarked: true },
+        ],
+        answerText:
+          '최종 정답: 간세포, 모낭세포\n해설: 평상시에는 분열 속도가 느리거나 멈춰 있다가 손상·자극 시 다시 세포주기에 진입해 분열할 수 있는 세포군(semi-mitotic cell)의 대표 예시에 간세포와 모낭세포가 해당합니다.',
+        rejudgementNote: 'Mitotic cell(지속 분열), Semi-mitotic cell(필요·손상 시 분열 재개), Post-mitotic cell(분열 능력 소실·최종 분화) 구분을 함께 정리하세요.',
+        rawNotes: '간세포 모낭세포',
+        keywords: ['간세포', '모낭세포', 'semi mitotic'],
+      },
+      {
+        id: 'Q6-3',
+        chapter: '6단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '노화에 올바르지 않은 설명 2개 고르시오',
+        subnote: '최종 확정 정답: 2번, 4번 · 원문 표기(•, ×, ●, *) 보존',
+        options: [
+          {
+            label: '1) 만성적인 cdkl의 활성은 세포주기를 억제 하고 노화를 유도한다.',
+            raw: '• 1) 만성적인 cdkl의 활성은 세포주기를 억제 하고 노화를 유도한다.',
+            mark: '•',
+            note: 'CDKI 만성 활성 → 세포주기 억제·노화 유도',
+            isMarked: false,
+          },
+          {
+            label: '2) Rb단백질의 인산화는 E2F와의 결합을 잘 하게 한다.',
+            raw: '× 2) Rb단백질의 인산화는 E2F와의 결합을 잘 하게 한다.',
+            mark: '×',
+            note: 'Rb 인산화 시 E2F를 방출(해제)하여 S기 진입 촉진 · 틀린 설명(정답)',
+            isMarked: true,
+          },
+          {
+            label: '3) 노화가 된세포에 mitogen자극이 있어도 다시 사이클린-cdk복합체 활성이 회복되지 않는다.',
+            raw: '● 3) 노화가 된세포에 mitogen자극이 있어도 다시 사이클린-cdk복합체 활성이 회복되지 않는다.',
+            mark: '●',
+            note: '옳은 설명',
+            isMarked: false,
+          },
+          {
+            label: '4) p53은 대표적인 cdki인 p16을 발현한다.',
+            raw: '* 4) p53은 대표적인 cdki인 p16을 발현한다.',
+            mark: '*',
+            note: 'p53은 p21과 연결되며 p16은 별개 경로 · 틀린 설명(정답)',
+            isMarked: true,
+          },
+          {
+            label: '5) 간세포는 semi mitotic cell이다. (다른 문제 보기일수도)',
+            raw: '• 5) 간세포는 semi mitotic cell이다. (다른 문제 보기일수도)',
+            mark: '•',
+            note: '옳은 설명',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 2번, 4번\n해설: 2번 Rb 단백질이 인산화되면 E2F와 분리(방출)되어 세포주기 진행이 일어나며, 4번 p53은 p21과 연관되고 p16은 별개의 세포노화 경로로 작동합니다.',
+        rejudgementNote: '',
+        rawNotes:
+          '• 1) 만성적인 cdkl의 활성은 세포주기를 억제 하고 노화를 유도한다.\n× 2) Rb단백질의 인산화는 E2F와의 결합을 잘 하게 한다.\n● 3) 노화가 된세포에 mitogen자극이 있어도 다시 사이클린-cdk복합체 활성이 회복되지 않는다.\n* 4) p53은 대표적인 cdki인 p16을 발현한다.\n• 5) 간세포는 semi mitotic cell이다. (다른 문제 보기일수도)',
+        keywords: ['Rb', 'E2F', 'p53', 'p16', 'p21', '사이클린-cdk'],
+      },
+
+      // ---------------- 7단원 ----------------
+      {
+        id: 'Q7-1',
+        chapter: '7단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '텔로머레이즈 옳은거 두 개',
+        subnote: '최종 확정 정답: 1번, 3번 · 원문 표기(●, *, ×) 보존',
+        options: [
+          {
+            label: '1) 노화되면서 텔로미어 짧아짐',
+            raw: '● 1) 노화되면서 텔로미어 짧아짐',
+            mark: '●',
+            note: '옳은 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '2) 쥐보다 사람이 텔로미어 길다',
+            raw: '* 2) 쥐보다 사람이 텔로미어 길다',
+            mark: '*',
+            note: '사람이 쥐보다 짧음',
+            isMarked: false,
+          },
+          {
+            label: '3) 복제하면서 50-200nt 소실',
+            raw: '● 3) 복제하면서 50-200nt 소실',
+            mark: '●',
+            note: '옳은 것(정답)',
+            isMarked: true,
+          },
+          {
+            label: '4) 암세포에서 텔로머레이즈 활성없음',
+            raw: '× 4) 암세포에서 텔로머레이즈 활성없음',
+            mark: '×',
+            note: '암세포에서는 텔로머레이즈 활성이 높게 나타나는 경우가 많음',
+            isMarked: false,
+          },
+          {
+            label: '5) (공란)',
+            raw: '5) (공란)',
+            mark: '',
+            note: '',
+            isMarked: false,
+          },
+        ],
+        answerText:
+          '최종 정답: 1번, 3번\n해설: 세포 분열이 거듭되면서 텔로미어가 짧아지며(1번), 말단 복제 문제(end-replication problem) 등으로 염기서열 소실이 일어납니다(3번).',
+        rejudgementNote: '',
+        rawNotes:
+          '● 1) 노화되면서 텔로미어 짧아짐\n* 2) 쥐보다 사람이 텔로미어 길다\n● 3) 복제하면서 50-200nt 소실\n× 4) 암세포에서 텔로머레이즈 활성없음',
+        keywords: ['텔로미어', '50-200nt', '텔로머레이즈'],
+      },
+
+      // ---------------- 8단원 ----------------
+      {
+        id: 'Q8-1',
+        chapter: '8단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '1) 노화 세포 항사멸단백질 bcl-2 감소 / 2) 핵과 인 크기 증가 / 3) 외부인자에 과반응성 / 4) 전사인자 양과 활성 감소 / 5) 대사 변화 없기 때문에 사립체 수는 일정',
+        subnote: '최종 확정 정답: 2번, 4번 · PDF 7페이지 8단원 영역 표기(①2 ), ★ 3), *5)) 보존',
+        options: [
+          { label: '1) 노화 세포 항사멸단백질 bcl-2 감소', raw: '1) 노화 세포 항사멸단백질 bcl-2 감소', mark: '', note: '', isMarked: false },
+          { label: '2) 핵과 인 크기 증가', raw: '①2 ) 핵과 인 크기 증가', mark: '①2 )', note: '최종정답', isMarked: true },
+          { label: '3) 외부인자에 과반응성', raw: '★ 3) 외부인자에 과반응성', mark: '★ 3)', note: '', isMarked: false },
+          { label: '4) 전사인자 양과 활성 감소', raw: '4) 전사인자 양과 활성 감소', mark: '최종정답', note: '최종정답', isMarked: true },
+          { label: '5) 대사 변화 없기 때문에 사립체 수는 일정', raw: '*5) 대사 변화 없기 때문에 사립체 수는 일정', mark: '*5)', note: '', isMarked: false },
+        ],
+        answerText: '최종 정답: 2번, 4번\n원문 7페이지 표기: ①2 ), ★ 3), *5)',
+        rejudgementNote: '',
+        rawNotes: '1) 노화 세포 항사멸단백질 bcl-2 감소 / 2) 핵과 인 크기 증가 / 3) 외부인자에 과반응성 / 4) 전사인자 양과 활성 감소 / 5) 대사 변화 없기 때문에 사립체 수는 일정',
+        keywords: ['bcl-2', '핵과 인', '전사인자', '사립체'],
+      },
+      {
+        id: 'Q8-2',
+        chapter: '8단원',
+        type: '객관식/모두 고르기',
+        year: '연습문항',
+        prompt: '잘못 연결된 것',
+        subnote: '최종 확정 정답: 4번, 5번',
+        options: [
+          { label: '1. IL 1알파', raw: '1. IL 1알파', mark: '', note: '', isMarked: false },
+          { label: '2. SDF 1알파: 전립선 상피세포 증식', raw: '2. SDF 1알파: 전립선 상피세포 증식', mark: '', note: '', isMarked: false },
+          { label: '3. MMPs: 암세포 분열? 설명', raw: '3. MMPs: 암세포 분열? 설명', mark: '', note: 'MMPs는 세포외기질(ECM) 분해 등과 연관', isMarked: false },
+          { label: '4. SFRP1(정확히 기억x)', raw: '4. SFRP1(정확히 기억x)', mark: '최종정답', note: '', isMarked: true },
+          { label: '5. amphiregulin: 전립선 상피세포 증식', raw: '5. amphiregulin: 전립선 상피세포 증식', mark: '최종정답', note: '', isMarked: true },
+        ],
+        answerText: '최종 정답: 4번, 5번\n해설: 확정 정답표 기준 4번과 5번이 정답이며, MMPs는 세포외기질(ECM) 분해와 관련됩니다.',
+        rejudgementNote: '',
+        rawNotes: '1. IL 1알파 / 2. SDF 1알파: 전립선 상피세포 증식 / 3. MMPs: 암세포 분열? 설명 / 4. SFRP1(정확히 기억x) / 5. amphiregulin: 전립선 상피세포 증식',
+        keywords: ['IL 1알파', 'SDF 1알파', 'MMPs', 'SFRP1', 'amphiregulin'],
+      },
+      {
+        id: 'Q8-3',
+        chapter: '8단원',
+        type: '서술형',
+        year: '연습문항',
+        prompt: '노화 표지 인자가 무엇인지 서술하시오.',
+        subnote: '',
+        answerText:
+          '대표적인 세포노화 표지 인자로 노화관련 β-갈락토시다제(SA-β-gal, pH 6.0 활성), 노화연관 이질염색질 부위(SAHF), γ-H2AX(DNA 손상 초점), 텔로미어 기능부전 유발 초점(TIF) 등이 있습니다.',
+        rejudgementNote: '',
+        rawNotes: '베타-갈락토시다제 SAHF 감마-H2AX',
+        keywords: ['베타-갈락토시다제', 'SA-β-gal', 'SAHF', '감마-H2AX', 'γ-H2AX'],
+      },
+
+      // ---------------- 챕터 불확실 (페이지 8 통합 T/F 항목 전체 보존 + 최종 판정 반영) ----------------
+      {
+        id: 'TF-01',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '노화에 따라 근육조직과 지방조직이 증가한다',
+        subnote: '최종 판정: X · PDF 원문 표기: X - 노화에 따라 근육조직과 지방조직이 증가 한다',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '최종 판정: X (원문 표기: X)\n해설: 노화에 따라 근육조직(근육량)은 감소하고 지방조직은 증가합니다.',
+        rejudgementNote: '',
+        rawNotes: 'X - 노화에 따라 근육조직과 지방조직이 증가 한다',
+        keywords: ['근육조직', '지방조직'],
+      },
+      {
+        id: 'TF-02',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '하지근력이 상지근력보다 현저하게 저하된다',
+        subnote: '최종 판정: O · PDF 원문 표기: Ο 하지근력이 상지근력보다 현저하게 저하된 다',
+        pdfMark: 'Ο',
+        expectedTf: 'O',
+        answerText: '최종 판정: O (원문 표기: Ο)\n해설: 노화 시 하지 근력 저하가 상지 근력 저하보다 더 현저하게 나타납니다.',
+        rejudgementNote: '',
+        rawNotes: 'Ο 하지근력이 상지근력보다 현저하게 저하된 다',
+        keywords: ['하지근력', '상지근력'],
+      },
+      {
+        id: 'TF-03',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: X] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: X',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '원문 표기: X',
+        rejudgementNote: '',
+        rawNotes: 'X',
+        keywords: [],
+      },
+      {
+        id: 'TF-04',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: 0] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: 0',
+        pdfMark: '0',
+        expectedTf: 'X',
+        answerText: '원문 표기: 0 (원문 기호 0 그대로 보존)',
+        rejudgementNote: '',
+        rawNotes: '0',
+        keywords: [],
+      },
+      {
+        id: 'TF-05',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: X] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: X',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '원문 표기: X',
+        rejudgementNote: '',
+        rawNotes: 'X',
+        keywords: [],
+      },
+      {
+        id: 'TF-06',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: X] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: X',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '원문 표기: X',
+        rejudgementNote: '',
+        rawNotes: 'X',
+        keywords: [],
+      },
+      {
+        id: 'TF-07',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '나이가 들면 Osteoblast 보다 Osteoclast 의 기능이 우세하게 된다',
+        subnote: '최종 판정: O · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 노화에 따라 골흡수(osteoclast) 기능이 골형성(osteoblast) 기능보다 상대적으로 우세해집니다.',
+        rejudgementNote: '',
+        rawNotes: '나이가 들면 Osteoblast 보다 Osteoclast 의 기능이 우세하게 된다',
+        keywords: ['Osteoblast', 'Osteoclast'],
+      },
+      {
+        id: 'TF-08',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '1900년대 사망이 주요 원인은 고혈압과 뇌졸중이었다',
+        subnote: '최종 판정: X · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 1900년대 주요 사망 원인은 고혈압·뇌졸중이 아니라 인플루엔자, 폐렴, 결핵 등 감염성질환입니다.',
+        rejudgementNote: '',
+        rawNotes: '1900년대 사망이 주요 원인은 고혈압과 뇌졸중이었다',
+        keywords: ['1900년대', '고혈압', '뇌졸중', '감염성질환'],
+      },
+      {
+        id: 'TF-09',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '1974년에 독립된 노화국립기관(NIA)가 설립되었다',
+        subnote: '최종 판정: O · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 노화국립기관(NIA)은 1974년에 설립되었습니다.',
+        rejudgementNote: '',
+        rawNotes: '1974년에 독립된 노화국립기관(NIA)가 설립되었다',
+        keywords: ['1974년', 'NIA', '노화국립기관'],
+      },
+      {
+        id: 'TF-10',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: 'ROS는 최종당화산물의 생성을 촉진한다 / 노화에 따라 열충격단백질의 생성이 증가 한다',
+        subnote: '최종 판정: 6번 O / 7번 X · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: 앞 문장(ROS → 최종당화산물 촉진) O / 뒷 문장(노화 시 열충격단백질 생성 증가) X\n해설: ROS는 최종당화산물(AGEs) 생성을 촉진하며, 열충격단백질 반응·생성은 노화에 따라 감소 경향을 보입니다.',
+        rejudgementNote: '원문 한 줄에 두 문장이 이어져 있으므로 두 명제의 O/X를 분리해 기억하세요.',
+        rawNotes: 'ROS는 최종당화산물의 생성을 촉진한다 노화에 따라 열충격단백질의 생성이 증가 한다',
+        keywords: ['ROS', '최종당화산물', '열충격단백질'],
+      },
+      {
+        id: 'TF-11',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '초대배양세포는 in vivo에서 직접 분리하여 제한된 증식능력을 가지는 세포이다',
+        subnote: '최종 판정: O · PDF 원문 표기: 0',
+        pdfMark: '0',
+        expectedTf: 'O',
+        answerText: '최종 판정: O (원문 기호: 0)\n해설: 초대배양세포는 생체(in vivo)에서 직접 분리하며 제한된 증식 능력을 가집니다.',
+        rejudgementNote: '원문에는 기호 0으로 적혀 있으나, 확정 정답표 기준 O입니다.',
+        rawNotes: '0 초대배양세포는 in vivo에서 직접 분리하 여 제한된 증식능력을 가지는 세포이다',
+        keywords: ['초대배양세포', 'in vivo', '증식능력'],
+      },
+      {
+        id: 'TF-12',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: X] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: X',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '원문 표기: X',
+        rejudgementNote: '',
+        rawNotes: 'X',
+        keywords: [],
+      },
+      {
+        id: 'TF-13',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: X] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: X',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '원문 표기: X',
+        rejudgementNote: '',
+        rawNotes: 'X',
+        keywords: [],
+      },
+      {
+        id: 'TF-14',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: 0] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: 0',
+        pdfMark: '0',
+        expectedTf: 'X',
+        answerText: '원문 표기: 0',
+        rejudgementNote: '',
+        rawNotes: '0',
+        keywords: [],
+      },
+      {
+        id: 'TF-15',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '복제성 세포배양의 대표적인 예시는 섬유아세포이다',
+        subnote: '최종 판정: O · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 복제성 세포배양의 대표 예시는 섬유아세포입니다.',
+        rejudgementNote: '',
+        rawNotes: '복제성 세포배양의 대표적인 예시는 섬유 아세포이다',
+        keywords: ['복제성 세포배양', '섬유아세포'],
+      },
+      {
+        id: 'TF-16',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '모든 세포주(cell line)는 암에서 유래한 세포이다',
+        subnote: '최종 판정: X · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 모든 세포주가 암에서 유래한 것은 아닙니다.',
+        rejudgementNote: '',
+        rawNotes: '모든 세포주(cell line)는 암에서 유래한 세포이다',
+        keywords: ['세포주', 'cell line', '암'],
+      },
+      {
+        id: 'TF-17',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '성체 줄기세포는 만능성(pluripotent)을 가진다',
+        subnote: '최종 판정: X · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 성체 줄기세포는 만능성(pluripotent)이 아니라 다능성(multipotent)을 가집니다.',
+        rejudgementNote: '',
+        rawNotes: '성체 줄기세포는 만능성(pluripotent)을 가진다',
+        keywords: ['성체 줄기세포', 'pluripotent', '다능성'],
+      },
+      {
+        id: 'TF-18',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: 'BMI의 증가는 대부분의 노인에게서 일어난다',
+        subnote: '최종 판정: X · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 대부분의 노인에서 BMI가 일률적으로 증가하는 것은 아니며 감소하는 경우도 많습니다.',
+        rejudgementNote: '',
+        rawNotes: 'BMI의 증가는 대부분의 노인에게서 일어 난다',
+        keywords: ['BMI', '노인'],
+      },
+      {
+        id: 'TF-19',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '근육감소증은 여성보다 남성에게서 더 크게 발생한다',
+        subnote: '최종 판정: O · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 확정 정답표 기준 근감소증·근육량 변화는 남성에서 더 크게 나타나는 경향으로 O 판정됩니다.',
+        rejudgementNote: '',
+        rawNotes: '근육감소증은 여성보다 남성에게서 더 크 게 발생한다',
+        keywords: ['근육감소증'],
+      },
+      {
+        id: 'TF-20',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '제1형 근섬유에 비해 제2형근섬유의 감소가 더 크다',
+        subnote: '최종 판정: O · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 제1형 근섬유에 비해 제2형 근섬유의 감소가 더 큽니다.',
+        rejudgementNote: '',
+        rawNotes: '제1형 근섬유에 비해 제2형근섬유의 감소 가 더 크다',
+        keywords: ['제1형 근섬유', '제2형근섬유'],
+      },
+      {
+        id: 'TF-21',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '노화에 따라 진피에서 엘라스틴과 콜라겐 생산이 줄어 피부가 탄력성을 소실한다',
+        subnote: '최종 판정: O · PDF 원문 표기: 0',
+        pdfMark: '0',
+        expectedTf: 'O',
+        answerText: '최종 판정: O (원문 기호: 0)\n해설: 노화에 따라 진피에서 엘라스틴과 콜라겐 생산이 줄어 피부가 탄력성을 소실합니다.',
+        rejudgementNote: '원문 기호 0과 달리 확정 정답표 기준 O입니다.',
+        rawNotes: '0 노화에 따라 진피에서 엘라스틴과 콜라겐 생산이 줄어 피부가 탄력성을 소실한다',
+        keywords: ['엘라스틴', '콜라겐', '탄력성'],
+      },
+      {
+        id: 'TF-22',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '[원문 표기: X] (8페이지 T/F 목록 단독 표기)',
+        subnote: 'PDF 원문 표기: X',
+        pdfMark: 'X',
+        expectedTf: 'X',
+        answerText: '원문 표기: X',
+        rejudgementNote: '',
+        rawNotes: 'X',
+        keywords: [],
+      },
+      {
+        id: 'TF-23',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '청각의 노화는 주로 외이도와 고막에서 나타난다',
+        subnote: '최종 판정: X · PDF 원문 표기: 0',
+        pdfMark: '0',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 청각 노화는 외이도·고막보다 내이 변화가 주된 요인입니다.',
+        rejudgementNote: '',
+        rawNotes: '0 청각의 노화는 주로 외이도와 고막에서 나 타난다',
+        keywords: ['청각', '외이도', '고막', '내이'],
+      },
+      {
+        id: 'TF-24',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '미각과 후각은 노화과정에서 조금만 변한다',
+        subnote: '확정 정답표: O · 강의 슬라이드 대조 주의 · PDF 원문 표기: 다',
+        pdfMark: '다',
+        expectedTf: 'O',
+        answerText: '확정 정답표 기준: O\n해설: 풀이·정답표 기준 O로 처리되어 있습니다.',
+        rejudgementNote: '강의 슬라이드에서는 노화에 따라 미각과 후각 변화가 존재한다고 설명하므로, 슬라이드 기준과 함께 유의하세요.',
+        rawNotes: '다 미각과 후각은 노화과정에서 조금만 변한 다',
+        keywords: ['미각', '후각'],
+      },
+      {
+        id: 'TF-25',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '위축성 위염을 유발하는 요인은 주로 헬리코박터 파일로리에 의한 장기적인 감염이다',
+        subnote: '최종 판정: O · PDF 원문 표기: ●-',
+        pdfMark: '●-',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 위축성 위염의 주요 요인 중 하나는 헬리코박터 파일로리에 의한 장기 감염입니다.',
+        rejudgementNote: '',
+        rawNotes: '●- 위축성 위염을 유발하는 요인은 주로 헬리 코박터 파일로리에 의한 장기적인 감염이다',
+        keywords: ['위축성 위염', '헬리코박터'],
+      },
+      {
+        id: 'TF-26',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '소장에서 칼슘 및 비타민 D 흡수장애는 여성보다 남성에게서 뚜렷하게 나타난다',
+        subnote: '최종 판정: X · PDF 원문 표기: -',
+        pdfMark: '-',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 칼슘 및 비타민 D 소장 흡수 감소는 남성보다 노화된 여성에게서 더 두드러집니다.',
+        rejudgementNote: '',
+        rawNotes: '- 소장에서 칼슘 및 비타민 D 흡수장애는 여성보다 남성에게서 뚜렷하게 나타난다',
+        keywords: ['칼슘', '비타민 D', '여성'],
+      },
+      {
+        id: 'TF-27',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '신장은 노화에 따라 영향을 많이 받는 기관으로 사구체의 혈관수의 감소가 특징적이다',
+        subnote: '최종 판정: O · PDF 원문: 단독 기호 미표기',
+        pdfMark: '(기호 미표기)',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 신장은 노화 영향을 많이 받으며 사구체 혈관 수 감소가 특징적입니다.',
+        rejudgementNote: '',
+        rawNotes: '신장은 노화에 따라 영향을 많이 받는 기 관으로 사구체의 혈관수의 감소가 특징적이 다',
+        keywords: ['신장', '사구체'],
+      },
+      {
+        id: 'TF-28',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '선천적 면역에 관여하는 호중구와 대식세포의 숫자가 노화가 진행되면서 감소한다',
+        subnote: '최종 판정: X · PDF 원문 표기: X-',
+        pdfMark: 'X-',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 호중구·대식세포 숫자는 유지되고 식세포 기능 저하 등이 나타납니다.',
+        rejudgementNote: '10단원 강의 슬라이드에서는 조혈줄기세포·T/B세포 등 면역계 전반의 세포군별 변화도 함께 다룹니다.',
+        rawNotes: 'X- 선천적 면역에 관여하는 호중구와 대식세 포의 숫자가 노화가 진행되면서 감소한다',
+        keywords: ['호중구', '대식세포', '선천적 면역'],
+      },
+      {
+        id: 'TF-29',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '노화과정에서 미감작 T 세포 생산이 감소한다',
+        subnote: '최종 판정: O · PDF 원문 표기: ▶-',
+        pdfMark: '▶-',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 노화 과정에서 미감작(naïve) T세포 생산이 감소합니다.',
+        rejudgementNote: '',
+        rawNotes: '▶- 노화과정에서 미감작 T 세포 생산이 감소 한다',
+        keywords: ['미감작 T 세포'],
+      },
+      {
+        id: 'TF-30',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '노화 과정에서 동방결절의 아드레날린성 수용체가 감소한다',
+        subnote: '최종 판정: O · PDF 원문 표기: ○-',
+        pdfMark: '○-',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 노화 과정에서 동방결절의 아드레날린성 수용체가 감소합니다.',
+        rejudgementNote: '',
+        rawNotes: '○- 노화 과정에서 동방결절의 아드레날린성 수용체가 감소한다',
+        keywords: ['동방결절', '아드레날린성'],
+      },
+      {
+        id: 'TF-31',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '노화에 따른 골다공증은 주로 파골세포의 활성화에 의해 발생한다',
+        subnote: '최종 판정: X · PDF 원문 표기: X-',
+        pdfMark: 'X-',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: 조골세포 활성화 인자 감소 및 호르몬 변화 등과 함께 설명되어 X 판정됩니다.',
+        rejudgementNote: '',
+        rawNotes: 'X- 노화에 따른 골다공증은 주로 파골세포의 활성화에 의해 발생한다',
+        keywords: ['골다공증', '파골세포', '조골세포'],
+      },
+      {
+        id: 'TF-32',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '폐경기 전후의 여성은 칼슘을 배출한다',
+        subnote: '최종 판정: O · PDF 원문 표기: ●-',
+        pdfMark: '●-',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 폐경기 전후 여성은 칼슘 손실·배출 및 골 손실과 연관됩니다.',
+        rejudgementNote: '',
+        rawNotes: '●- 폐경기 전후의 여성은 칼슘을 배출한다',
+        keywords: ['폐경기', '칼슘'],
+      },
+      {
+        id: 'TF-33',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: 'DNA 가닥절단은 superoxide에 의해 일어난다',
+        subnote: '최종 판정: X · PDF 원문 표기: -',
+        pdfMark: '-',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: DNA 가닥 절단은 superoxide가 아니라 hydroxyl radical(·OH) 및 산화적 DNA 손상 기전과 관련됩니다.',
+        rejudgementNote: '',
+        rawNotes: '- DNA 가닥절단은 superoxide에 의해 일 어난다',
+        keywords: ['DNA', 'superoxide', 'hydroxyl radical'],
+      },
+      {
+        id: 'TF-34',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: '8-OHdG는 산화스트레스의 지표로, 미스매치(mismatch)를 통해 DNA 손상을 일으킨다',
+        subnote: '최종 판정: O · PDF 원문 표기: -',
+        pdfMark: '-',
+        expectedTf: 'O',
+        answerText: '최종 판정: O\n해설: 8-OHdG는 산화스트레스 지표로 활용되며, 미스매치(A 삽입 및 G:C→T:A 전환 등)를 통해 돌연변이·DNA 손상에 관여합니다.',
+        rejudgementNote: '',
+        rawNotes: '- 8-OHdG는 산화스트레스의 지표로, 미스 매치(mismatch)를 통해 DNA 손상을 일으 킨다',
+        keywords: ['8-OHdG', '산화스트레스', 'mismatch'],
+      },
+      {
+        id: 'TF-35',
+        chapter: '챕터 불확실',
+        type: 'OX(T/F)',
+        year: '연습문항',
+        prompt: 'p53 은 대표적인 CDKI인 p16을 활성화 시킨다',
+        subnote: '최종 판정: X · PDF 원문 표기: -',
+        pdfMark: '-',
+        expectedTf: 'X',
+        answerText: '최종 판정: X\n해설: p53은 p16이 아니라 p21과 연관되며, p16은 별개 경로입니다.',
+        rejudgementNote: '',
+        rawNotes: '- p53 은 대표적인 CDKI인 p16을 활성화 시킨다',
+        keywords: ['p53', 'CDKI', 'p16', 'p21'],
+      },
+    ];
+
+    // =========================================================================
+    // 2. 상태 & LocalStorage 영속성 관리
+    // =========================================================================
+    const STORAGE_KEY = 'aging_bio_practice_state_v2';
+
+    function getDefaultState() {
+      return {
+        mode: 'normal', // 'normal' | 'infinite' | 'review'
+        chapter: '전체',
+        type: '전체',
+        autoShuffle: false,
+        showPdfRaw: true,
+        answeredCount: 0,
+        correctCount: 0,
+        wrongIds: [],
+        historyStack: [],
+        streamCounter: 1,
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
+          historyStack: Array.isArray(parsed.historyStack) ? parsed.historyStack : [],
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentPool = [];
+    let currentIndex = 0;
+    let currentQuestion = null;
+    let currentDisplayOptions = [];
+    let selectedOptionIndices = new Set();
+    let selectedTf = null;
+    let isAnswerRevealed = false;
+    let currentGradingStatus = '미채점';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 스토리지 제한 시 무시
+      }
+    }
+
+    function showToast(message, tone = 'info') {
+      const banner = document.getElementById('toast-banner');
+      const inner = document.getElementById('toast-inner');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+      inner.className = 'rounded-xl px-4 py-2.5 text-sm font-medium border flex items-center justify-between gap-2 shadow-xs ';
+      if (tone === 'success') {
+        inner.className += 'bg-emerald-50 border-emerald-200 text-emerald-900';
+      } else if (tone === 'warn') {
+        inner.className += 'bg-amber-50 border-amber-200 text-amber-900';
+      } else if (tone === 'error') {
+        inner.className += 'bg-rose-50 border-rose-200 text-rose-900';
+      } else {
+        inner.className += 'bg-blue-50 border-blue-200 text-blue-950';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 3. 필터링 & 셔플 로직
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function computeFilteredPool() {
+      return QUESTIONS.filter((q) => {
+        if (state.mode === 'review' && !state.wrongIds.includes(q.id)) {
+          return false;
+        }
+        if (state.chapter !== '전체' && q.chapter !== state.chapter) {
+          return false;
+        }
+        if (state.type !== '전체' && q.type !== state.type) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function rebuildPool(shouldShuffle = false, keepCurrentIfPossible = false) {
+      const prevId = keepCurrentIfPossible && currentQuestion ? currentQuestion.id : null;
+      let pool = computeFilteredPool();
+      if (shouldShuffle || state.mode === 'infinite') {
+        pool = shuffleArray(pool);
+      }
+      currentPool = pool;
+
+      if (currentPool.length === 0) {        currentIndex = 0;
+        currentQuestion = null;
+        renderEmptyState();
+        updateSummaryUI();
+        return;
+      }
+
+      if (prevId) {
+        const foundIdx = currentPool.findIndex((item) => item.id === prevId);
+        currentIndex = foundIdx >= 0 ? foundIdx : 0;
+      } else {
+        currentIndex = 0;
+      }
+
+      loadQuestionAt(currentIndex, false);
+      updateSummaryUI();
+    }
+
+    function loadQuestionAt(index, pushHistory = true) {
+      if (currentPool.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      if (pushHistory && currentQuestion) {
+        state.historyStack.push(currentQuestion.id);
+        if (state.historyStack.length > 100) {
+          state.historyStack.shift();
+        }
+      }
+
+      currentIndex = ((index % currentPool.length) + currentPool.length) % currentPool.length;
+      currentQuestion = currentPool[currentIndex];
+      selectedOptionIndices = new Set();
+      selectedTf = null;
+      isAnswerRevealed = false;
+      currentGradingStatus = '미채점';
+
+      const userInputEl = document.getElementById('user-text-input');
+      if (userInputEl) userInputEl.value = '';
+
+      if (currentQuestion.options) {
+        const indexed = currentQuestion.options.map((opt, idx) => ({ ...opt, origIndex: idx }));
+        currentDisplayOptions = state.autoShuffle ? shuffleArray(indexed) : indexed;
+      } else {
+        currentDisplayOptions = [];
+      }
+
+      saveState();
+      renderQuestion();
+      updateSummaryUI();
+    }
+
+    function goNextQuestion(forceShuffle = false) {
+      if (currentPool.length === 0) return;
+
+      if (state.mode === 'infinite' || forceShuffle || state.autoShuffle) {
+        let candidates = currentPool;
+        if (currentPool.length > 1 && currentQuestion) {
+          candidates = currentPool.filter((q) => q.id !== currentQuestion.id);
+        }
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        const nextIdx = currentPool.findIndex((q) => q.id === picked.id);
+        state.streamCounter += 1;
+        loadQuestionAt(nextIdx >= 0 ? nextIdx : 0, true);
+      } else {
+        state.streamCounter += 1;
+        loadQuestionAt(currentIndex + 1, true);
+      }
+    }
+
+    function goPrevQuestion() {
+      if (state.historyStack.length > 0) {
+        const prevId = state.historyStack.pop();
+        let idx = currentPool.findIndex((q) => q.id === prevId);
+        if (idx === -1) {
+          const qObj = QUESTIONS.find((q) => q.id === prevId);
+          if (qObj) {
+            currentPool.splice(currentIndex, 0, qObj);
+            idx = currentIndex;
+          }
+        }
+        if (idx >= 0) {
+          currentIndex = idx;
+          currentQuestion = currentPool[currentIndex];
+          selectedOptionIndices = new Set();
+          selectedTf = null;
+          isAnswerRevealed = false;
+          currentGradingStatus = '미채점';
+          const userInputEl = document.getElementById('user-text-input');
+          if (userInputEl) userInputEl.value = '';
+          currentDisplayOptions = currentQuestion.options
+            ? currentQuestion.options.map((opt, i) => ({ ...opt, origIndex: i }))
+            : [];
+          saveState();
+          renderQuestion();
+          updateSummaryUI();
+          return;
+        }
+      }
+      if (currentPool.length > 0) {
+        loadQuestionAt(currentIndex - 1, false);
+      }
+    }
+
+    // =========================================================================
+    // 4. UI 렌더링 함수
+    // =========================================================================
+    function renderFilterButtons() {
+      const chapContainer = document.getElementById('chapter-filters');
+      chapContainer.innerHTML = '';
+      CHAPTERS.forEach((chap) => {
+        const active = state.chapter === chap;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = chap;
+        btn.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ' +
+          (active
+            ? 'bg-blue-900 text-white border-blue-900 shadow-2xs'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+        btn.addEventListener('click', () => {
+          state.chapter = chap;
+          saveState();
+          renderFilterButtons();
+          rebuildPool(state.mode === 'infinite', false);
+        });
+        chapContainer.appendChild(btn);
+      });
+
+      const typeContainer = document.getElementById('type-filters');
+      typeContainer.innerHTML = '';
+      TYPES.forEach((tp) => {
+        const active = state.type === tp;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = tp;
+        btn.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ' +
+          (active
+            ? 'bg-indigo-800 text-white border-indigo-800 shadow-2xs'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
+        btn.addEventListener('click', () => {
+          state.type = tp;
+          saveState();
+          renderFilterButtons();
+          rebuildPool(state.mode === 'infinite', false);
+        });
+        typeContainer.appendChild(btn);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const m = btn.getAttribute('data-mode');
+        const isActive = state.mode === m;
+        btn.className =
+          'mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ' +
+          (isActive
+            ? 'bg-blue-900 text-white shadow-xs'
+            : 'text-slate-700 hover:bg-white/70');
+      });
+    }
+
+    function renderEmptyState() {
+      document.getElementById('question-body').classList.add('hidden');
+      document.getElementById('empty-state').classList.remove('hidden');
+
+      const titleEl = document.getElementById('empty-title');
+      const descEl = document.getElementById('empty-desc');
+      if (state.mode === 'review') {
+        titleEl.textContent = '선택한 필터 조건에 해당하는 오답 문항이 없습니다.';
+        descEl.textContent = '오답이 없거나 다른 단원/유형에 오답이 있을 수 있습니다. 단원·유형을 [전체]로 맞춰보세요.';
+      } else {
+        titleEl.textContent = '해당 조건에 맞는 문제가 없습니다.';
+        descEl.textContent = '단원 또는 유형 필터를 [전체]로 변경해 보세요.';
+      }
+    }
+
+    function renderQuestion() {
+      if (!currentQuestion) {
+        renderEmptyState();
+        return;
+      }
+
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('question-body').classList.remove('hidden');
+
+      document.getElementById('q-id').textContent = currentQuestion.id;
+      document.getElementById('q-chapter').textContent = currentQuestion.chapter;
+      document.getElementById('q-type').textContent = currentQuestion.type;
+      document.getElementById('q-year').textContent = '연습문항';
+      document.getElementById('q-prompt').textContent = currentQuestion.prompt;
+
+      const subnoteEl = document.getElementById('q-subnote');
+      if (state.showPdfRaw && currentQuestion.subnote) {
+        subnoteEl.textContent = currentQuestion.subnote;
+        subnoteEl.classList.remove('hidden');
+      } else {
+        subnoteEl.classList.add('hidden');
+      }
+
+      const choicesEl = document.getElementById('choices-container');
+      const tfEl = document.getElementById('tf-container');
+      const textBoxEl = document.getElementById('text-answer-container');
+      const objActionsEl = document.getElementById('objective-actions');
+
+      choicesEl.classList.add('hidden');
+      tfEl.classList.add('hidden');
+      textBoxEl.classList.add('hidden');
+      objActionsEl.classList.add('hidden');
+
+      if (currentQuestion.type === '객관식/모두 고르기') {
+        choicesEl.classList.remove('hidden');
+        objActionsEl.classList.remove('hidden');
+        renderChoices();
+      } else if (currentQuestion.type === 'OX(T/F)') {
+        tfEl.classList.remove('hidden');
+        objActionsEl.classList.remove('hidden');
+        renderTfButtons();
+      } else {
+        textBoxEl.classList.remove('hidden');
+      }
+
+      renderAnswerPanel();
+    }
+
+    function renderChoices() {
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+
+      currentDisplayOptions.forEach((opt, displayIdx) => {
+        const isSelected = selectedOptionIndices.has(displayIdx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition cursor-pointer flex items-start justify-between gap-3 ' +
+          (isSelected
+            ? 'border-blue-900 bg-blue-50/70 text-slate-950'
+            : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800');
+
+        const leftDiv = document.createElement('div');
+        leftDiv.className = 'space-y-1';
+
+        const mainLine = document.createElement('div');
+        mainLine.className = 'text-sm sm:text-base font-medium leading-snug';
+        mainLine.textContent = opt.label;
+        leftDiv.appendChild(mainLine);
+
+        if (state.showPdfRaw && (opt.mark || opt.note)) {
+          const rawLine = document.createElement('div');
+          rawLine.className = 'text-xs text-slate-500';
+          const parts = [];
+          if (opt.mark) parts.push(`표기: ${opt.mark}`);
+          if (opt.note) parts.push(`메모: ${opt.note}`);
+          rawLine.textContent = parts.join(' · ');
+          leftDiv.appendChild(rawLine);
+        }
+
+        const badge = document.createElement('span');
+        badge.className =
+          'shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold ' +
+          (isSelected ? 'bg-blue-900 text-white' : 'bg-slate-100 text-slate-500');
+        badge.textContent = isSelected ? '선택됨' : `${displayIdx + 1}번`;
+
+        btn.appendChild(leftDiv);
+        btn.appendChild(badge);
+
+        btn.addEventListener('click', () => {
+          if (selectedOptionIndices.has(displayIdx)) {
+            selectedOptionIndices.delete(displayIdx);
+          } else {
+            selectedOptionIndices.add(displayIdx);
+          }
+          renderChoices();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTfButtons() {
+      const btnO = document.getElementById('btn-tf-o');
+      const btnX = document.getElementById('btn-tf-x');
+
+      btnO.className =
+        'tf-choice-btn py-4 px-4 rounded-xl border-2 text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 ' +
+        (selectedTf === 'O'
+          ? 'border-blue-900 bg-blue-50 shadow-xs'
+          : 'border-slate-200 hover:border-blue-500 hover:bg-blue-50/30');
+
+      btnX.className =
+        'tf-choice-btn py-4 px-4 rounded-xl border-2 text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 ' +
+        (selectedTf === 'X'
+          ? 'border-blue-900 bg-blue-50 shadow-xs'
+          : 'border-slate-200 hover:border-blue-500 hover:bg-blue-50/30');
+    }
+
+    function renderAnswerPanel() {
+      const panel = document.getElementById('answer-panel');
+      const toggleBtn = document.getElementById('btn-toggle-answer');
+
+      if (!isAnswerRevealed) {
+        panel.classList.add('hidden');
+        toggleBtn.textContent = '정답/해설 보기';
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      toggleBtn.textContent = '정답/해설 숨기기';
+
+      const badge = document.getElementById('grading-badge');
+      badge.textContent = currentGradingStatus;
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold ';
+      if (currentGradingStatus.includes('정답') || currentGradingStatus.includes('O')) {
+        badge.className += 'bg-emerald-100 text-emerald-900';
+      } else if (currentGradingStatus.includes('오답') || currentGradingStatus.includes('X')) {
+        badge.className += 'bg-rose-100 text-rose-900';
+      } else if (currentGradingStatus.includes('△')) {
+        badge.className += 'bg-amber-100 text-amber-900';
+      } else {
+        badge.className += 'bg-slate-200 text-slate-800';
+      }
+
+      document.getElementById('answer-main').textContent = currentQuestion.answerText;
+
+      const rejudgementBox = document.getElementById('rejudgement-box');
+      const rejudgementEl = document.getElementById('rejudgement-note');
+      if (currentQuestion.rejudgementNote) {
+        rejudgementBox.classList.remove('hidden');
+        rejudgementEl.textContent = currentQuestion.rejudgementNote;
+      } else {
+        rejudgementBox.classList.add('hidden');
+      }
+
+      const detailsBox = document.getElementById('answer-details-box');
+      const detailsEl = document.getElementById('answer-details');
+      if (state.showPdfRaw && currentQuestion.rawNotes) {
+        detailsBox.classList.remove('hidden');
+        detailsEl.textContent = currentQuestion.rawNotes;
+      } else {
+        detailsBox.classList.add('hidden');
+      }
+
+      const kwBox = document.getElementById('keyword-highlight-box');
+      const kwChips = document.getElementById('keyword-chips');
+      const userText = (document.getElementById('user-text-input')?.value || '').trim().toLowerCase();
+
+      if (
+        (currentQuestion.type === '단답형' || currentQuestion.type === '서술형') &&
+        Array.isArray(currentQuestion.keywords) &&
+        currentQuestion.keywords.length > 0
+      ) {
+        kwBox.classList.remove('hidden');
+        kwChips.innerHTML = '';
+        currentQuestion.keywords.forEach((kw) => {
+          const matched = userText.length > 0 && userText.includes(kw.toLowerCase());
+          const chip = document.createElement('span');
+          chip.className =
+            'px-2.5 py-1 rounded-full text-xs font-semibold border ' +
+            (matched
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              : 'bg-slate-50 border-slate-200 text-slate-600');
+          chip.textContent = matched ? `✓ ${kw}` : kw;
+          kwChips.appendChild(chip);
+        });
+      } else {
+        kwBox.classList.add('hidden');
+      }
+    }
+
+    function updateSummaryUI() {
+      document.getElementById('stat-answered').textContent = state.answeredCount;
+      const acc =
+        state.answeredCount > 0
+          ? Math.round((state.correctCount / state.answeredCount) * 100)
+          : 0;
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+      document.getElementById('stat-wrong').textContent = state.wrongIds.length;
+      document.getElementById('review-count-badge').textContent = state.wrongIds.length;
+      document.getElementById('wrong-list-count').textContent = state.wrongIds.length;
+
+      const chapLabel = state.chapter === '전체' ? '전체 단원' : state.chapter;
+      const typeLabel = state.type === '전체' ? '전체 유형' : state.type;
+      document.getElementById('pool-summary').textContent =
+        `${chapLabel} · ${typeLabel} → ${currentPool.length}문항`;
+
+      if (currentPool.length > 0) {
+        document.getElementById('q-position').textContent = `${currentIndex + 1} / ${currentPool.length}`;
+      } else {
+        document.getElementById('q-position').textContent = '0 / 0';
+      }
+      document.getElementById('q-stream-num').textContent = state.streamCounter;
+
+      renderWrongList();
+    }
+
+    function renderWrongList() {
+      const listEl = document.getElementById('wrong-list');
+      listEl.innerHTML = '';
+
+      if (state.wrongIds.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'text-xs text-slate-400 py-4 text-center';
+        p.textContent = '저장된 오답이 없습니다.';
+        listEl.appendChild(p);
+        return;
+      }
+
+      state.wrongIds.forEach((qid) => {
+        const q = QUESTIONS.find((item) => item.id === qid);
+        if (!q) return;
+
+        const row = document.createElement('div');
+        row.className =
+          'p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/80 transition flex items-start justify-between gap-2';
+
+        const jumpBtn = document.createElement('button');
+        jumpBtn.type = 'button';
+        jumpBtn.className = 'text-left flex-1 min-w-0 cursor-pointer';
+        jumpBtn.innerHTML = `
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900">
+            <span>${q.id}</span>
+            <span class="text-slate-400">·</span>
+            <span class="text-slate-600">${q.chapter}</span>
+          </div>
+          <p class="text-xs text-slate-800 truncate mt-0.5">${q.prompt}</p>
+        `;
+        jumpBtn.addEventListener('click', () => {
+          state.mode = 'normal';
+          state.chapter = '전체';
+          state.type = '전체';
+          renderFilterButtons();
+          rebuildPool(false, false);
+          const idx = currentPool.findIndex((item) => item.id === q.id);
+          if (idx >= 0) loadQuestionAt(idx, true);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className =
+          'shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer';
+        delBtn.textContent = '해제';
+        delBtn.title = '오답노트에서 제거';
+        delBtn.addEventListener('click', () => {
+          removeFromWrong(q.id);
+        });
+
+        row.appendChild(jumpBtn);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 5. 채점 & 오답노트 반영 로직
+    // =========================================================================
+    function addToWrong(qid) {
+      if (!state.wrongIds.includes(qid)) {
+        state.wrongIds.push(qid);
+      }
+    }
+
+    function removeFromWrong(qid) {
+      state.wrongIds = state.wrongIds.filter((id) => id !== qid);
+      saveState();
+      updateSummaryUI();
+      if (state.mode === 'review') {
+        rebuildPool(false, false);
+      }
+    }
+
+    function gradeObjectiveOrTf() {
+      if (!currentQuestion) return;
+
+      if (currentQuestion.type === '객관식/모두 고르기') {
+        if (selectedOptionIndices.size === 0) {
+          showToast('선택지를 먼저 1개 이상 선택해 주세요.', 'warn');
+          return;
+        }
+        const chosenOrigIndices = Array.from(selectedOptionIndices).map(
+          (dIdx) => currentDisplayOptions[dIdx].origIndex
+        );
+        const markedOrigIndices = currentQuestion.options
+          .map((opt, idx) => (opt.isMarked ? idx : -1))
+          .filter((idx) => idx >= 0);
+
+        state.answeredCount += 1;
+
+        if (markedOrigIndices.length === 0) {
+          currentGradingStatus = '해설 확인 (셀프 평가 권장)';
+          showToast('해설이 공개되었습니다. 셀프 평가로 기록을 남길 수 있습니다.', 'info');
+        } else {
+          const chosenSorted = chosenOrigIndices.slice().sort((a, b) => a - b);
+          const markedSorted = markedOrigIndices.slice().sort((a, b) => a - b);
+          const isExactMatch =
+            chosenSorted.length === markedSorted.length &&
+            chosenSorted.every((val, idx) => val === markedSorted[idx]);
+
+          if (isExactMatch) {
+            state.correctCount += 1;
+            currentGradingStatus = '정답';
+            removeFromWrong(currentQuestion.id);
+            showToast('확정 기준 정답입니다!', 'success');
+          } else {
+            currentGradingStatus = '오답';
+            addToWrong(currentQuestion.id);
+            showToast('확정 정답과 다릅니다. 오답노트에 저장되었습니다.', 'error');
+          }
+        }
+      } else if (currentQuestion.type === 'OX(T/F)') {
+        if (!selectedTf) {
+          showToast('O 또는 X를 먼저 선택해 주세요.', 'warn');
+          return;
+        }
+        state.answeredCount += 1;
+        if (!currentQuestion.expectedTf) {
+          currentGradingStatus = `원문 표기: ${currentQuestion.pdfMark}`;
+          showToast(`원문 표기(${currentQuestion.pdfMark})가 공개되었습니다.`, 'info');
+        } else if (selectedTf === currentQuestion.expectedTf) {
+          state.correctCount += 1;
+          currentGradingStatus = '정답';
+          removeFromWrong(currentQuestion.id);
+          showToast('정답입니다!', 'success');
+        } else {
+          currentGradingStatus = '오답';
+          addToWrong(currentQuestion.id);
+          showToast('오답입니다. 오답노트에 저장되었습니다.', 'error');
+        }
+      }
+
+      isAnswerRevealed = true;
+      saveState();
+      renderAnswerPanel();
+      updateSummaryUI();
+    }
+
+    function applySelfGrade(grade) {
+      if (!currentQuestion) return;
+      state.answeredCount += 1;
+      if (grade === 'O') {
+        state.correctCount += 1;
+        currentGradingStatus = '셀프 O (정답)';
+        removeFromWrong(currentQuestion.id);
+        showToast('셀프 평가 [O]가 기록되었습니다.', 'success');
+      } else if (grade === 'DELTA') {
+        currentGradingStatus = '셀프 △ (오답노트)';
+        addToWrong(currentQuestion.id);
+        showToast('셀프 평가 [△]가 기록되고 오답노트에 추가되었습니다.', 'warn');
+      } else {
+        currentGradingStatus = '셀프 X (오답노트)';
+        addToWrong(currentQuestion.id);
+        showToast('셀프 평가 [X]가 기록되고 오답노트에 추가되었습니다.', 'error');
+      }
+      isAnswerRevealed = true;
+      saveState();
+      renderAnswerPanel();
+      updateSummaryUI();
+    }
+
+    // =========================================================================
+    // 6. 이벤트 리스너 & 키보드 단축키 등록
+    // =========================================================================
+    function bindEvents() {
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.getAttribute('data-mode');
+          state.mode = nextMode;
+          saveState();
+          renderFilterButtons();
+          rebuildPool(nextMode === 'infinite', false);
+        });
+      });
+
+      document.getElementById('toggle-auto-shuffle').addEventListener('change', (e) => {
+        state.autoShuffle = e.target.checked;
+        saveState();
+        rebuildPool(state.autoShuffle, true);
+      });
+
+      document.getElementById('toggle-show-pdf-raw').addEventListener('change', (e) => {
+        state.showPdfRaw = e.target.checked;
+        saveState();
+        renderQuestion();
+      });
+
+      document.getElementById('btn-toggle-answer').addEventListener('click', () => {
+        isAnswerRevealed = !isAnswerRevealed;
+        renderAnswerPanel();
+      });
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        goNextQuestion(false);
+      });
+
+      document.getElementById('btn-shuffle-now').addEventListener('click', () => {
+        state.streamCounter += 1;
+        rebuildPool(true, false);
+        showToast('문항 순서를 새롭게 섞었습니다.', 'info');
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        goPrevQuestion();
+      });
+
+      document.getElementById('btn-submit-answer').addEventListener('click', () => {
+        gradeObjectiveOrTf();
+      });
+
+      document.getElementById('btn-clear-selection').addEventListener('click', () => {
+        selectedOptionIndices.clear();
+        selectedTf = null;
+        renderQuestion();
+      });
+
+      document.querySelectorAll('.tf-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTf = btn.getAttribute('data-tf');
+          renderTfButtons();
+        });
+      });
+
+      document.querySelectorAll('.self-grade-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applySelfGrade(btn.getAttribute('data-self'));
+        });
+      });
+
+      document.getElementById('btn-start-wrong-review').addEventListener('click', () => {
+        state.mode = 'review';
+        saveState();
+        renderFilterButtons();
+        rebuildPool(false, false);
+      });
+
+      document.getElementById('btn-empty-reset').addEventListener('click', () => {
+        state.mode = 'normal';
+        state.chapter = '전체';
+        state.type = '전체';
+        saveState();
+        renderFilterButtons();
+        rebuildPool(false, false);
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        const fresh = getDefaultState();
+        fresh.mode = state.mode;
+        fresh.chapter = state.chapter;
+        fresh.type = state.type;
+        fresh.autoShuffle = state.autoShuffle;
+        fresh.showPdfRaw = state.showPdfRaw;
+        state = fresh;
+        saveState();
+        updateSummaryUI();
+        if (state.mode === 'review') {
+          rebuildPool(false, false);
+        }
+        showToast('푼 기록과 오답노트가 초기화되었습니다.', 'info');
+      });
+
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-banner').classList.add('hidden');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'textarea' || tag === 'input';
+
+        if (e.key === 'a' || e.key === 'A') {
+          if (!isTyping) {
+            e.preventDefault();
+            isAnswerRevealed = !isAnswerRevealed;
+            renderAnswerPanel();
+          }
+        } else if (e.key === 'n' || e.key === 'N' || e.key === 'ArrowRight') {
+          if (!isTyping) {
+            e.preventDefault();
+            goNextQuestion(false);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (!isTyping) {
+            e.preventDefault();
+            goPrevQuestion();
+          }
+        } else if (!isTyping && ['1', '2', '3', '4', '5'].includes(e.key)) {
+          if (currentQuestion && currentQuestion.type === '객관식/모두 고르기') {
+            const idx = Number(e.key) - 1;
+            if (idx >= 0 && idx < currentDisplayOptions.length) {
+              e.preventDefault();
+              if (selectedOptionIndices.has(idx)) {
+                selectedOptionIndices.delete(idx);
+              } else {
+                selectedOptionIndices.add(idx);
+              }
+              renderChoices();
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. 초기화 실행
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('toggle-auto-shuffle').checked = Boolean(state.autoShuffle);
+      document.getElementById('toggle-show-pdf-raw').checked = Boolean(state.showPdfRaw);
+      renderFilterButtons();
+      bindEvents();
+      rebuildPool(state.mode === 'infinite', false);
+    });
+  </script>
+</body>
+</html>
