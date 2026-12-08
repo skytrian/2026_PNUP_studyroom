@@ -1866,18 +1866,25 @@
 
       if (q.type === "MCQ") {
         const isOk = res.status === "correct";
+        // 정답 키(key)는 원본 데이터 기준으로 유지하고, 해설에 표시하는 번호는
+        // 현재 화면에 렌더링된 보기 순서(getOrderedOptions)에 맞춰 다시 계산한다.
+        const orderedOpts = getOrderedOptions(q);
+        const displayNumberByKey = new Map(
+          orderedOpts.map((opt, index) => [opt.key, index + 1])
+        );
         const ansText = q.correctKeys
           .map((k) => {
             const found = q.options.find((o) => o.key === k);
-            return found ? `${k}) ${found.text}` : k;
+            const displayNumber = displayNumberByKey.get(k);
+            return found ? `${displayNumber || k}) ${found.text}` : k;
           })
           .join("  |  ");
 
-        const rowsHtml = q.options
-          .map((opt) => {
+        const rowsHtml = orderedOpts
+          .map((opt, index) => {
             const isCorrectOpt = q.correctKeys.includes(opt.key);
             const prefix = isCorrectOpt ? "✔ 정답 보기" : "✘ 오답/주의 보기";
-            return `<div class="detail-row"><strong>[${opt.key}] ${prefix}:</strong> ${escapeHtml(opt.why)}</div>`;
+            return `<div class="detail-row"><strong>[${index + 1}] ${prefix}:</strong> ${escapeHtml(opt.why || "이 선지에 대한 별도 해설이 없습니다.")}</div>`;
           })
           .join("");
 
